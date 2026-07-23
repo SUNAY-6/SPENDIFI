@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0f1a">
+<title>SPENDIFI — Smart Expense Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  body{background:#0a0f1a;overflow-x:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+  input,select,textarea{outline:none;font-family:inherit}
+  ::-webkit-scrollbar{width:0;height:0}
+  button{font-family:inherit}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-14px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:0.4}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+window.LOGO_B64 = "data:image/jpeg;base64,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";
+</script>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback,useMemo}=React;
+const fmt=n=>"₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtS=n=>{const v=Number(n||0);if(v>=100000)return"₹"+(v/100000).toFixed(1)+"L";if(v>=1000)return"₹"+(v/1000).toFixed(1)+"K";return"₹"+v.toFixed(0)};
+const todayStr=()=>new Date().toISOString().split("T")[0];
+const nowTime=()=>{const d=new Date();return d.toTimeString().slice(0,5)};
+const isoNow=()=>new Date().toISOString();
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const DK={bg:"#0a0f1a",bg2:"#0f1628",card:"rgba(255,255,255,0.04)",card2:"rgba(255,255,255,0.08)",border:"rgba(255,255,255,0.08)",text:"#f1f5f9",sub:"rgba(255,255,255,0.45)",sub2:"rgba(255,255,255,0.22)"};
+const LT={bg:"#f0f4f8",bg2:"#ffffff",card:"#ffffff",card2:"rgba(0,0,0,0.04)",border:"rgba(0,0,0,0.08)",text:"#0f1628",sub:"rgba(0,0,0,0.5)",sub2:"rgba(0,0,0,0.28)"};
+const CAT_EXP=[
+  {id:"food",label:"Food",icon:"🍔",color:"#ff6b6b",grad:"linear-gradient(135deg,#ff6b6b,#ee5a24)",type:"expense"},
+  {id:"transport",label:"Transport",icon:"🚗",color:"#ffd32a",grad:"linear-gradient(135deg,#ffd32a,#f39c12)",type:"expense"},
+  {id:"shopping",label:"Shopping",icon:"🛍️",color:"#a29bfe",grad:"linear-gradient(135deg,#a29bfe,#6c5ce7)",type:"expense"},
+  {id:"bills",label:"Bills",icon:"💡",color:"#74b9ff",grad:"linear-gradient(135deg,#74b9ff,#0984e3)",type:"expense"},
+  {id:"health",label:"Health",icon:"❤️",color:"#fd79a8",grad:"linear-gradient(135deg,#fd79a8,#e84393)",type:"expense"},
+  {id:"entertainment",label:"Entertainment",icon:"🎮",color:"#55efc4",grad:"linear-gradient(135deg,#55efc4,#00b894)",type:"expense"},
+  {id:"education",label:"Education",icon:"📚",color:"#fdcb6e",grad:"linear-gradient(135deg,#fdcb6e,#e17055)",type:"expense"},
+  {id:"travel",label:"Travel",icon:"✈️",color:"#81ecec",grad:"linear-gradient(135deg,#81ecec,#00cec9)",type:"expense"},
+  {id:"grocery",label:"Grocery",icon:"🛒",color:"#b2ff59",grad:"linear-gradient(135deg,#b2ff59,#76b852)",type:"expense"},
+  {id:"other",label:"Other",icon:"📦",color:"#b2bec3",grad:"linear-gradient(135deg,#b2bec3,#636e72)",type:"expense"},
+];
+const CAT_INC=[
+  {id:"salary",label:"Salary",icon:"💼",color:"#00e5a0",grad:"linear-gradient(135deg,#00e5a0,#00b894)",type:"income"},
+  {id:"freelance",label:"Freelance",icon:"💻",color:"#55efc4",grad:"linear-gradient(135deg,#55efc4,#00b894)",type:"income"},
+  {id:"investment",label:"Investment",icon:"📈",color:"#74b9ff",grad:"linear-gradient(135deg,#74b9ff,#0984e3)",type:"income"},
+  {id:"gift",label:"Gift",icon:"🎁",color:"#fdcb6e",grad:"linear-gradient(135deg,#fdcb6e,#e17055)",type:"income"},
+  {id:"business",label:"Business",icon:"🏢",color:"#a29bfe",grad:"linear-gradient(135deg,#a29bfe,#6c5ce7)",type:"income"},
+  {id:"other_inc",label:"Other",icon:"💰",color:"#b2ff59",grad:"linear-gradient(135deg,#b2ff59,#76b852)",type:"income"},
+];
+const CAT_TRF=[
+  {id:"bank_transfer",label:"Bank Transfer",icon:"🏦",color:"#636e72",grad:"linear-gradient(135deg,#b2bec3,#636e72)",type:"transfer"},
+  {id:"upi",label:"UPI",icon:"📱",color:"#a29bfe",grad:"linear-gradient(135deg,#a29bfe,#6c5ce7)",type:"transfer"},
+  {id:"wallet_t",label:"Wallet",icon:"👛",color:"#fdcb6e",grad:"linear-gradient(135deg,#fdcb6e,#e17055)",type:"transfer"},
+];
+const ALL_CATS=[...CAT_EXP,...CAT_INC,...CAT_TRF];
+const PAYMENT_METHODS=["Cash","UPI","Credit Card","Debit Card","Net Banking","Wallet","Cheque"];
+const SECURITY_QUESTIONS=["What was your childhood nickname?","What is your favorite book?","What is the name of your first pet?","What city were you born in?","What is your mother's maiden name?","What was your first school's name?"];
+const BANK_ICONS=["🏦","🏛️","👛","💳","🏧","💵","🏢","🌐","📲","🇮🇳"];
+const BANK_COLORS=["#1d4ed8","#7c3aed","#f59e0b","#22c55e","#ef4444","#0ea5e9","#64748b","#ec4899","#14b8a6","#f97316"];
+const CAT_ICONS_LIST=["🍔","🚗","🛍️","💡","❤️","🎮","📚","✈️","🛒","📦","💼","💻","📈","🎁","🏢","💰","🏦","📱","👛","🎯","🔔","🏠","🎵","🍕","☕","🎓","💇","🐾","🏋️","🎂","👗","🔧","📷","🌍","⚡","🧴","🏖️","🚀","🧩","🍺","🌿","🎭","🧾","💈","🎪","🛺","🎠","🏧","💵","🧲"];
+const PALETTE=["#ff6b6b","#ffd32a","#a29bfe","#74b9ff","#fd79a8","#55efc4","#fdcb6e","#81ecec","#00e5a0","#00b4d8","#b2ff59","#636e72","#e17055","#6c5ce7","#0984e3","#00cec9"];
+const greeting=()=>{const h=new Date().getHours();return h<12?{g:"Good Morning",e:"🌅"}:h<17?{g:"Good Afternoon",e:"☀️"}:{g:"Good Evening",e:"🌙"}};
+function Toast({msg,type,onDone}){
+  useEffect(()=>{const t=setTimeout(onDone,2400);return()=>clearTimeout(t)},[]);
+  const col={success:"#00e5a0",error:"#ff6b6b",info:"#74b9ff"}[type]||"#00e5a0";
+  return(<div style={{position:"fixed",top:60,left:"50%",transform:"translateX(-50%)",background:"rgba(10,15,26,0.96)",color:"#fff",padding:"10px 20px",borderRadius:24,fontSize:13,fontWeight:700,zIndex:9999,border:`1px solid ${col}44`,boxShadow:`0 8px 32px rgba(0,0,0,0.5),0 0 0 1px ${col}22`,animation:"toastIn 0.35s cubic-bezier(0.34,1.56,0.64,1)",display:"flex",alignItems:"center",gap:8,backdropFilter:"blur(20px)",whiteSpace:"nowrap",maxWidth:"calc(100vw - 40px)"}}><span style={{color:col}}>{type==="error"?"✕":"✓"}</span>{msg}</div>);
+}
+function SplashScreen({onDone}){
+  const [p,setP]=useState(0);
+  useEffect(()=>{const t1=setTimeout(()=>setP(1),300),t2=setTimeout(()=>setP(2),1500),t3=setTimeout(()=>onDone(),2700);return()=>{clearTimeout(t1);clearTimeout(t2);clearTimeout(t3)};},[]);
+  return(
+    <div style={{position:"fixed",inset:0,background:"linear-gradient(145deg,#060d1a,#0a1628,#0f1923)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",zIndex:9999,opacity:p===2?0:1,transition:"opacity 0.5s"}}>
+      <div style={{transform:p>=1?"scale(1) translateY(0)":"scale(0.3) translateY(50px)",transition:"all 0.8s cubic-bezier(0.34,1.56,0.64,1)",textAlign:"center"}}>
+        <div style={{width:120,height:120,borderRadius:32,overflow:"hidden",margin:"0 auto 22px",border:"1.5px solid rgba(0,229,160,0.3)",boxShadow:"0 0 60px rgba(0,229,160,0.2),0 24px 60px rgba(0,0,0,0.6)"}}>
+          <img src={window.LOGO_B64} alt="SPENDIFI" style={{width:"100%",height:"100%",objectFit:"cover"}}/>
+        </div>
+        <div style={{fontWeight:900,fontSize:38,color:"#fff",letterSpacing:"-1px"}}>SPEND<span style={{color:"#00e5a0"}}>IFI</span></div>
+        <div style={{color:"rgba(255,255,255,0.3)",fontSize:11,marginTop:8,letterSpacing:4}}>SMART EXPENSE TRACKER</div>
+        {p>=1&&<div style={{marginTop:30,display:"flex",gap:6,justifyContent:"center"}}>{[1,0,0].map((a,i)=><div key={i} style={{width:i===0?28:6,height:6,borderRadius:3,background:i===0?"#00e5a0":"rgba(255,255,255,0.15)"}}/>)}</div>}
+      </div>
+    </div>
+  );
+}
+function TourGuide({onDone}){
+  const slides=[
+    {
+      icon:"💸",col:"#00e5a0",
+      title:"Welcome to SPENDIFI",
+      subtitle:"Your smart money companion",
+      desc:"Track every rupee you earn and spend. Get real-time insights and take control of your finances.",
+      tips:["Add expenses in seconds","Smart category suggestions","Real-time balance updates"],
+    },
+    {
+      icon:"➕",col:"#74b9ff",
+      title:"Add Transactions",
+      subtitle:"Expense · Income · Transfer",
+      desc:"Tap the + button to log any transaction. Choose from rich categories, set date, time, payment method and notes.",
+      tips:["10+ expense categories","Custom categories with icons","Supports all payment methods"],
+    },
+    {
+      icon:"👆👇",col:"#fd79a8",
+      title:"Swipe to Manage",
+      subtitle:"Edit · Delete · Restore",
+      desc:"On any transaction card — swipe left to edit it instantly, or swipe right to delete. Deleted items go to trash for easy recovery.",
+      tips:["Swipe ← to edit","Swipe → to delete","Restore from Recently Deleted"],
+    },
+    {
+      icon:"📊",col:"#a29bfe",
+      title:"Beautiful Analytics",
+      subtitle:"Charts · Heatmap · Insights",
+      desc:"See your spending as donut charts, monthly bar graphs, and a GitHub-style heatmap. Tap any chart to filter transactions.",
+      tips:["Interactive donut chart","Yearly spending heatmap","Smart AI-like insights"],
+    },
+    {
+      icon:"🏦",col:"#fdcb6e",
+      title:"Your Bank Accounts",
+      subtitle:"Wallets · Cards · Banks",
+      desc:"Add your own bank accounts with custom names, icons and colors. Track balances and link transactions to accounts.",
+      tips:["Multiple accounts","Custom icons & colors","Balance tracking"],
+    },
+    {
+      icon:"🔒",col:"#ff6b6b",
+      title:"Secure & Private",
+      subtitle:"PIN · Recovery · Local storage",
+      desc:"Lock the app with a 4-digit PIN. Set a security question for recovery. All data stays on your device — never shared.",
+      tips:["4-digit PIN lock","Security question recovery","100% offline & private"],
+    },
+  ];
+  const [i,setI]=useState(0);
+  const [anim,setAnim]=useState(true);
+  const s=slides[i];
+  const goTo=next=>{setAnim(false);setTimeout(()=>{setI(next);setAnim(true)},80)};
+  return(
+    <div style={{position:"fixed",inset:0,background:"linear-gradient(160deg,#060d1a 0%,#0a1628 60%,#0f1923 100%)",display:"flex",flexDirection:"column",zIndex:9990,overflow:"hidden"}}>
+      <style>{`
+        @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes floatUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.85;transform:scale(0.97)}}
+        @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-14px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+        @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+        .tour-icon{animation:floatUp 3s ease-in-out infinite}
+        .tour-fade{animation:fadeUp 0.35s ease both}
+      `}</style>
+
+      {/* Background glow blobs */}
+      <div style={{position:"absolute",width:300,height:300,borderRadius:"50%",background:s.col+"15",filter:"blur(80px)",top:-60,right:-60,transition:"background 0.5s",pointerEvents:"none"}}/>
+      <div style={{position:"absolute",width:200,height:200,borderRadius:"50%",background:s.col+"10",filter:"blur(60px)",bottom:120,left:-40,transition:"background 0.5s",pointerEvents:"none"}}/>
+
+      {/* Top bar */}
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"52px 24px 0"}}>
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <div style={{width:32,height:32,borderRadius:9,overflow:"hidden",border:"1px solid rgba(0,229,160,0.3)"}}><img src={window.LOGO_B64} style={{width:"100%",height:"100%",objectFit:"cover"}} alt=""/></div>
+          <span style={{color:"rgba(255,255,255,0.5)",fontSize:13,fontWeight:700,letterSpacing:"-0.3px"}}>SPENDIFI</span>
+        </div>
+        <button onClick={onDone} style={{color:"rgba(255,255,255,0.4)",background:"rgba(255,255,255,0.07)",border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:20,padding:"6px 16px",cursor:"pointer",fontSize:13,fontWeight:600,backdropFilter:"blur(10px)"}}>Skip tour</button>
+      </div>
+
+      {/* Slide number */}
+      <div style={{textAlign:"center",padding:"16px 0 0",color:"rgba(255,255,255,0.2)",fontSize:11,fontWeight:600,letterSpacing:1}}>{i+1} / {slides.length}</div>
+
+      {/* Main content */}
+      <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"0 28px",textAlign:"center"}}>
+
+        {/* Icon */}
+        <div className="tour-icon" key={"icon"+i} style={{width:130,height:130,borderRadius:36,background:`linear-gradient(145deg,${s.col}28,${s.col}0e)`,border:`1.5px solid ${s.col}45`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:60,marginBottom:28,boxShadow:`0 0 60px ${s.col}28,0 20px 60px rgba(0,0,0,0.4)`,animation:anim?"fadeUp 0.4s ease":"none"}}>
+          {s.icon}
+        </div>
+
+        {/* Subtitle */}
+        <div className={anim?"tour-fade":""} key={"sub"+i} style={{color:s.col,fontSize:11,fontWeight:800,letterSpacing:2,marginBottom:8,textTransform:"uppercase",animationDelay:"0.04s"}}>{s.subtitle}</div>
+
+        {/* Title */}
+        <div className={anim?"tour-fade":""} key={"title"+i} style={{color:"#fff",fontWeight:900,fontSize:26,marginBottom:12,lineHeight:1.2,letterSpacing:"-0.5px",animationDelay:"0.08s"}}>{s.title}</div>
+
+        {/* Description */}
+        <div className={anim?"tour-fade":""} key={"desc"+i} style={{color:"rgba(255,255,255,0.45)",fontSize:14,lineHeight:1.75,maxWidth:300,marginBottom:24,animationDelay:"0.12s"}}>{s.desc}</div>
+
+        {/* Tips pills */}
+        <div className={anim?"tour-fade":""} key={"tips"+i} style={{display:"flex",flexWrap:"wrap",gap:8,justifyContent:"center",animationDelay:"0.18s"}}>
+          {s.tips.map((tip,ti)=>(
+            <div key={ti} style={{background:`${s.col}14`,border:`1px solid ${s.col}30`,borderRadius:20,padding:"5px 14px",color:s.col,fontSize:11,fontWeight:700}}>
+              ✓ {tip}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Dots */}
+      <div style={{display:"flex",justifyContent:"center",gap:7,marginBottom:20,padding:"0 28px"}}>
+        {slides.map((_,idx)=>(
+          <div key={idx} onClick={()=>goTo(idx)} style={{width:idx===i?28:7,height:7,borderRadius:4,background:idx===i?s.col:"rgba(255,255,255,0.15)",transition:"all 0.35s cubic-bezier(0.34,1.56,0.64,1)",cursor:"pointer",boxShadow:idx===i?`0 0 10px ${s.col}88`:"none"}}/>
+        ))}
+      </div>
+
+      {/* Navigation */}
+      <div style={{padding:"0 24px 44px",display:"flex",gap:12}}>
+        {i>0&&(
+          <button onClick={()=>goTo(i-1)} style={{width:52,height:54,borderRadius:16,border:"0.5px solid rgba(255,255,255,0.12)",background:"rgba(255,255,255,0.06)",color:"rgba(255,255,255,0.6)",fontSize:20,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",backdropFilter:"blur(10px)"}}>←</button>
+        )}
+        <button onClick={()=>i===slides.length-1?onDone():goTo(i+1)}
+          style={{flex:1,padding:17,borderRadius:18,border:"none",background:`linear-gradient(135deg,${s.col},${s.col}bb)`,color:"#000",fontWeight:800,fontSize:16,cursor:"pointer",boxShadow:`0 8px 28px ${s.col}40`,transition:"all 0.3s"}}>
+          {i===slides.length-1?"🚀 Get Started":"Next →"}
+        </button>
+      </div>
+    </div>
+  );
+}
+function PinLock({pin,securityQ,securityA,mode,onUnlock,onSetPin,onClose}){
+  const [entered,setEntered]=useState(""),[newPin,setNewPin]=useState(""),
+    [step,setStep]=useState(mode==="change"?"verify":(pin?"enter":"set")),
+    [shake,setShake]=useState(false),[error,setError]=useState(""),
+    [chosenQ,setChosenQ]=useState(securityQ||""),[answerInput,setAnswerInput]=useState("");
+  const bad=m=>{setShake(true);setError(m);setTimeout(()=>{setShake(false);setEntered("");setError("")},700)};
+  const press=d=>{
+    if(d==="del"){setEntered(p=>p.slice(0,-1));return}
+    const next=entered+d;setEntered(next);
+    if(next.length===4)setTimeout(()=>{
+      if(step==="enter"){next===pin?onUnlock():bad("Wrong PIN")}
+      else if(step==="verify"){next===pin?(setEntered(""),setStep("set")):bad("Wrong current PIN")}
+      else if(step==="set"){setNewPin(next);setStep("confirm");setEntered("")}
+      else if(step==="confirm"){
+        if(next===newPin){securityQ&&securityA?(onSetPin(newPin,securityQ,securityA),onUnlock(),onClose&&onClose()):(setEntered(""),setStep("chooseQ"))}
+        else{bad("PINs don't match");setNewPin("")}
+      }
+    },100);
+  };
+  const submitAns=()=>{
+    if(!answerInput.trim())return;
+    if(step==="forgotAnswer"){answerInput.trim().toLowerCase()===String(securityA||"").trim().toLowerCase()?(setError(""),setAnswerInput(""),setEntered(""),setNewPin(""),setStep("set")):(setError("Wrong answer"),setShake(true),setTimeout(()=>{setShake(false);setError("")},700))}
+    else if(step==="answerQ"){onSetPin(newPin,chosenQ,answerInput.trim());onUnlock();onClose&&onClose()}
+  };
+  const titles={enter:"Enter PIN",verify:"Current PIN",set:"New 4-digit PIN",confirm:"Confirm PIN",forgotAnswer:"Security Question",chooseQ:"Choose Question",answerQ:"Set Answer"};
+  const isKP=["enter","verify","set","confirm"].includes(step);
+  return(
+    <div style={{position:"fixed",inset:0,background:DK.bg,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",zIndex:9998,padding:24}}>
+      <div style={{width:64,height:64,borderRadius:18,overflow:"hidden",marginBottom:16,boxShadow:"0 8px 28px rgba(0,0,0,0.5)"}}><img src={window.LOGO_B64} style={{width:"100%",height:"100%",objectFit:"cover"}} alt=""/></div>
+      <div style={{color:"#fff",fontWeight:900,fontSize:22,marginBottom:4}}>SPEND<span style={{color:"#00e5a0"}}>IFI</span></div>
+      <div style={{color:"rgba(255,255,255,0.35)",fontSize:12,marginBottom:32}}>{titles[step]}</div>
+      {isKP&&<>
+        <div style={{display:"flex",gap:20,marginBottom:8,transform:shake?"translateX(-12px)":"none",transition:"transform 0.1s"}}>
+          {[0,1,2,3].map(i=><div key={i} style={{width:14,height:14,borderRadius:"50%",background:i<entered.length?"#00e5a0":"rgba(255,255,255,0.15)",transition:"all 0.2s",boxShadow:i<entered.length?"0 0 10px rgba(0,229,160,0.6)":"none"}}/>)}
+        </div>
+        {error&&<div style={{color:"#ff6b6b",fontSize:12,marginBottom:6,fontWeight:600}}>{error}</div>}
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,76px)",gap:12,marginTop:28}}>
+          {[1,2,3,4,5,6,7,8,9,"",0,"del"].map((k,i)=>(
+            <button key={i} onClick={()=>k!==""&&press(String(k))}
+              style={{width:76,height:76,borderRadius:"50%",border:k===""?"none":"0.5px solid rgba(255,255,255,0.1)",background:k===""?"transparent":"rgba(255,255,255,0.06)",color:"#fff",fontSize:k==="del"?22:28,fontWeight:400,cursor:k===""?"default":"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
+              {k==="del"?"⌫":k}
+            </button>
+          ))}
+        </div>
+      </>}
+      {step==="forgotAnswer"&&<div style={{width:"100%",maxWidth:320}}>
+        <div style={{color:"rgba(255,255,255,0.6)",fontSize:14,marginBottom:16,textAlign:"center",lineHeight:1.6,background:"rgba(255,255,255,0.05)",padding:"12px 16px",borderRadius:14}}>{securityQ||"No security question set."}</div>
+        {error&&<div style={{color:"#ff6b6b",fontSize:12,marginBottom:8,textAlign:"center"}}>{error}</div>}
+        <input value={answerInput} onChange={e=>setAnswerInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&submitAns()} placeholder="Your answer..." style={{width:"100%",background:"rgba(255,255,255,0.07)",border:"1px solid rgba(255,255,255,0.12)",borderRadius:14,padding:"14px 16px",color:"#fff",fontSize:14,marginBottom:14,transform:shake?"translateX(-10px)":"none",transition:"transform 0.1s"}}/>
+        <button onClick={submitAns} style={{width:"100%",padding:14,borderRadius:16,border:"none",background:"linear-gradient(135deg,#00e5a0,#00b4d8)",color:"#000",fontWeight:800,fontSize:15,cursor:"pointer"}}>Verify</button>
+      </div>}
+      {step==="chooseQ"&&<div style={{width:"100%",maxWidth:320,overflowY:"auto",maxHeight:380}}>
+        {SECURITY_QUESTIONS.map(q=><button key={q} onClick={()=>setChosenQ(q)} style={{width:"100%",textAlign:"left",padding:"13px 16px",borderRadius:14,border:chosenQ===q?"2px solid #00e5a0":"1px solid rgba(255,255,255,0.08)",background:chosenQ===q?"rgba(0,229,160,0.1)":"rgba(255,255,255,0.03)",color:"#fff",fontSize:13,marginBottom:8,cursor:"pointer",lineHeight:1.4}}>{q}</button>)}
+        <button onClick={()=>chosenQ&&setStep("answerQ")} disabled={!chosenQ} style={{width:"100%",padding:14,borderRadius:16,border:"none",background:chosenQ?"linear-gradient(135deg,#00e5a0,#00b4d8)":"rgba(255,255,255,0.08)",color:chosenQ?"#000":"rgba(255,255,255,0.3)",fontWeight:800,fontSize:15,cursor:chosenQ?"pointer":"default",marginTop:6}}>Continue</button>
+      </div>}
+      {step==="answerQ"&&<div style={{width:"100%",maxWidth:320}}>
+        <div style={{color:"rgba(255,255,255,0.55)",fontSize:13,marginBottom:14,textAlign:"center",lineHeight:1.6}}>{chosenQ}</div>
+        <input value={answerInput} onChange={e=>setAnswerInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&submitAns()} placeholder="Your answer..." style={{width:"100%",background:"rgba(255,255,255,0.07)",border:"1px solid rgba(255,255,255,0.12)",borderRadius:14,padding:"14px 16px",color:"#fff",fontSize:14,marginBottom:14}}/>
+        <button onClick={submitAns} disabled={!answerInput.trim()} style={{width:"100%",padding:14,borderRadius:16,border:"none",background:answerInput.trim()?"linear-gradient(135deg,#00e5a0,#00b4d8)":"rgba(255,255,255,0.08)",color:answerInput.trim()?"#000":"rgba(255,255,255,0.3)",fontWeight:800,fontSize:15,cursor:answerInput.trim()?"pointer":"default"}}>Save PIN</button>
+      </div>}
+      <div style={{display:"flex",gap:20,marginTop:28}}>
+        {step==="enter"&&<button onClick={()=>{setError("");setEntered("");setStep("forgotAnswer")}} style={{color:"rgba(0,229,160,0.8)",background:"none",border:"none",cursor:"pointer",fontSize:13,fontWeight:600}}>Forgot PIN?</button>}
+        {step==="verify"&&<button onClick={()=>{setError("");setEntered("");setStep("forgotAnswer")}} style={{color:"rgba(0,229,160,0.8)",background:"none",border:"none",cursor:"pointer",fontSize:13,fontWeight:600}}>Forgot PIN?</button>}
+        {["verify","forgotAnswer","chooseQ","answerQ"].includes(step)&&mode==="change"&&<button onClick={onClose} style={{color:"rgba(255,255,255,0.3)",background:"none",border:"none",cursor:"pointer",fontSize:13}}>Cancel</button>}
+      </div>
+    </div>
+  );
+}
+function MiniSparkline({data,color="#00e5a0",width=90,height=32}){
+  if(!data||data.length<2)return<div style={{width,height}}/>;
+  const max=Math.max(...data),min=Math.min(...data),r=max-min||1;
+  const pts=data.map((v,i)=>`${(i/(data.length-1))*width},${height-((v-min)/r)*(height-4)-2}`).join(" ");
+  return(<svg width={width} height={height} style={{overflow:"visible"}}>
+    <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity="0.3"/><stop offset="100%" stopColor={color} stopOpacity="0"/></linearGradient></defs>
+    <polyline points={`0,${height} ${pts} ${width},${height}`} fill="url(#sg)" stroke="none"/>
+    <polyline points={pts} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>);
+}
+function DonutChart({data,size=160,darkMode,onSliceClick}){
+  const [hov,setHov]=useState(null);
+  const C=darkMode?DK:LT;
+  if(!data||!data.length||!data.reduce((s,d)=>s+d.value,0))return(
+    <div style={{width:size,height:size,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center"}}>
+      <div style={{fontSize:36,marginBottom:8}}>📊</div>
+      <div style={{color:C.sub,fontSize:11,textAlign:"center"}}>Add expenses to see breakdown</div>
+    </div>
+  );
+  const total=data.reduce((s,d)=>s+d.value,0);
+  const thresh=total*0.018;
+  const main=[];let othV=0,othC=0;
+  data.forEach(d=>{if(d.value>=thresh)main.push(d);else{othV+=d.value;othC+=d.count||0}});
+  if(othV>0)main.push({id:"others",label:"Others",icon:"📦",color:"#636e72",grad:"linear-gradient(135deg,#b2bec3,#636e72)",value:othV,count:othC});
+  let cum=-Math.PI/2;
+  const R=size/2-10,cx=size/2,cy=size/2;
+  const slices=main.map(d=>{
+    const ang=(d.value/total)*Math.PI*2;
+    const x1=cx+R*Math.cos(cum),y1=cy+R*Math.sin(cum);
+    cum+=ang;
+    const x2=cx+R*Math.cos(cum),y2=cy+R*Math.sin(cum);
+    const mid=cum-ang/2;
+    return{...d,path:`M${cx},${cy} L${x1},${y1} A${R},${R},0,${ang>Math.PI?1:0},1,${x2},${y2} Z`,mid,pct:((d.value/total)*100).toFixed(1)};
+  });
+  const hS=hov!==null?slices[hov]:null;
+  return(
+    <div style={{position:"relative",width:size,height:size}}>
+      <svg width={size} height={size}>
+        {slices.map((s,i)=>(
+          <path key={s.id} d={s.path} fill={s.color}
+            opacity={hov===null?1:hov===i?1:0.3}
+            transform={hov===i?`translate(${Math.cos(s.mid)*5},${Math.sin(s.mid)*5})`:"none"}
+            style={{transition:"all 0.2s",cursor:"pointer",filter:hov===i?`drop-shadow(0 0 8px ${s.color}99)`:"none"}}
+            onMouseEnter={()=>setHov(i)} onMouseLeave={()=>setHov(null)}
+            onClick={()=>onSliceClick&&onSliceClick(s.id)}/>
+        ))}
+        <circle cx={cx} cy={cy} r={R*0.56} fill={darkMode?DK.bg2:LT.card}/>
+        {hS?(
+          <>
+            <text x={cx} y={cy-7} textAnchor="middle" fill={hS.color} fontSize="10" fontWeight="800">{hS.label}</text>
+            <text x={cx} y={cy+7} textAnchor="middle" fill={darkMode?"#fff":"#0f1628"} fontSize="12" fontWeight="800">{fmtS(hS.value)}</text>
+            <text x={cx} y={cy+19} textAnchor="middle" fill={C.sub} fontSize="9">{hS.pct}% · {hS.count}tx</text>
+          </>
+        ):(
+          <>
+            <text x={cx} y={cy-3} textAnchor="middle" fill={C.sub} fontSize="9" fontWeight="600">TOTAL</text>
+            <text x={cx} y={cy+12} textAnchor="middle" fill={darkMode?"#fff":"#0f1628"} fontSize="14" fontWeight="900">{fmtS(total)}</text>
+          </>
+        )}
+      </svg>
+      {hS&&(
+        <div style={{position:"absolute",top:"10%",left:"108%",background:darkMode?"rgba(10,15,26,0.98)":"#fff",border:`1px solid ${hS.color}44`,borderRadius:14,padding:"10px 14px",minWidth:138,zIndex:10,pointerEvents:"none",boxShadow:"0 8px 28px rgba(0,0,0,0.35)",backdropFilter:"blur(12px)"}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}><span style={{fontSize:18}}>{hS.icon}</span><span style={{color:hS.color,fontWeight:800,fontSize:13}}>{hS.label}</span></div>
+          <div style={{color:darkMode?"#fff":"#0f1628",fontSize:14,fontWeight:800}}>{fmt(hS.value)}</div>
+          <div style={{color:C.sub,fontSize:10,marginTop:2}}>{hS.pct}% · {hS.count} transactions</div>
+        </div>
+      )}
+    </div>
+  );
+}
+function BarChart({data,height=90,darkMode}){
+  if(!data||!data.length)return null;
+  const C=darkMode?DK:LT;
+  const max=Math.max(...data.map(d=>d.value),1);
+  return(
+    <div style={{display:"flex",alignItems:"flex-end",gap:4,height}}>
+      {data.map((d,i)=>(
+        <div key={i} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:3}}>
+          <div style={{fontSize:8,color:d.active?"#00e5a0":C.sub2,fontWeight:d.active?800:400,minHeight:12,textAlign:"center"}}>{d.active?fmtS(d.value):""}</div>
+          <div style={{width:"100%",height:Math.max(3,(d.value/max)*(height-24)),background:d.active?"linear-gradient(180deg,#00e5a0,#00b4d8)":darkMode?"rgba(255,255,255,0.08)":"rgba(0,0,0,0.08)",borderRadius:"4px 4px 0 0",transition:"height 0.5s cubic-bezier(0.34,1.56,0.64,1)",boxShadow:d.active?"0 0 14px rgba(0,229,160,0.45)":"none"}}/>
+          <div style={{fontSize:9,color:d.active?"#00e5a0":C.sub2,fontWeight:d.active?700:400,whiteSpace:"nowrap"}}>{d.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+function Heatmap({transactions,darkMode,onDayClick}){
+  const C=darkMode?DK:LT;const now=new Date();
+  const [yr,setYr]=useState(now.getFullYear());
+  const dayMap=useMemo(()=>{
+    const m={};
+    transactions.filter(t=>t.type==="expense").forEach(t=>{const d=new Date(t.date);if(d.getFullYear()===yr)m[t.date]=(m[t.date]||0)+t.amount});
+    return m;
+  },[transactions,yr]);
+  const maxV=Math.max(...Object.values(dayMap),1);
+  const getC=v=>{if(!v)return darkMode?"rgba(255,255,255,0.05)":"rgba(0,0,0,0.05)";const p=v/maxV;return p<0.25?"#00e5a0":p<0.5?"#74b9ff":p<0.75?"#fdcb6e":"#ff6b6b"};
+  const sd=new Date(yr,0,1).getDay();const weeks=[];let cur=new Date(yr,0,1-sd);
+  while(true){
+    const wk=[];
+    for(let d=0;d<7;d++){const ds=cur.toISOString().split("T")[0];wk.push({date:ds,inYear:cur.getFullYear()===yr,val:dayMap[ds]||0});cur=new Date(cur.getTime()+86400000)}
+    weeks.push(wk);if(cur.getFullYear()>yr)break;
+  }
+  return(
+    <div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+        <div style={{color:C.text,fontWeight:800,fontSize:14}}>🔥 Spending Heatmap</div>
+        <div style={{display:"flex",gap:6,alignItems:"center"}}>
+          <button onClick={()=>setYr(y=>y-1)} style={{background:darkMode?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.07)",border:"none",borderRadius:8,width:28,height:28,color:C.sub,cursor:"pointer",fontSize:15}}>‹</button>
+          <span style={{color:C.sub,fontSize:12,fontWeight:700,minWidth:32,textAlign:"center"}}>{yr}</span>
+          <button onClick={()=>setYr(y=>y+1)} disabled={yr>=now.getFullYear()} style={{background:darkMode?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.07)",border:"none",borderRadius:8,width:28,height:28,color:yr>=now.getFullYear()?C.sub2:C.sub,cursor:yr>=now.getFullYear()?"default":"pointer",fontSize:15}}>›</button>
+        </div>
+      </div>
+      <div style={{overflowX:"auto",paddingBottom:6}}>
+        <div style={{display:"flex",gap:2,minWidth:"fit-content"}}>
+          {weeks.map((wk,wi)=>(
+            <div key={wi} style={{display:"flex",flexDirection:"column",gap:2}}>
+              {wk.map((day,di)=>(
+                <div key={di} title={day.inYear&&day.val?`${day.date}: ${fmt(day.val)}`:""}
+                  onClick={()=>day.inYear&&day.val>0&&onDayClick&&onDayClick(day.date)}
+                  onMouseEnter={e=>{if(day.inYear&&day.val>0)e.target.style.transform="scale(1.5)"}}
+                  onMouseLeave={e=>e.target.style.transform="scale(1)"}
+                  style={{width:11,height:11,borderRadius:3,background:day.inYear?getC(day.val):"transparent",cursor:day.inYear&&day.val>0?"pointer":"default",transition:"transform 0.15s"}}/>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{display:"flex",alignItems:"center",gap:5,marginTop:8}}>
+        <span style={{color:C.sub2,fontSize:9}}>Low</span>
+        {["#00e5a0","#74b9ff","#fdcb6e","#ff6b6b"].map(c=><div key={c} style={{width:10,height:10,borderRadius:2,background:c}}/>)}
+        <span style={{color:C.sub2,fontSize:9}}>High</span>
+      </div>
+    </div>
+  );
+}
+function SmartInsights({transactions,darkMode,allCats}){
+  const C=darkMode?DK:LT;const now=new Date();
+  const tM=now.getMonth(),tY=now.getFullYear(),lM=tM===0?11:tM-1,lY=tM===0?tY-1:tY;
+  const thisE=transactions.filter(t=>t.type==="expense"&&new Date(t.date).getMonth()===tM&&new Date(t.date).getFullYear()===tY);
+  const lastE=transactions.filter(t=>t.type==="expense"&&new Date(t.date).getMonth()===lM&&new Date(t.date).getFullYear()===lY);
+  const thisT=thisE.reduce((s,t)=>s+t.amount,0),lastT=lastE.reduce((s,t)=>s+t.amount,0);
+  const pct=lastT?((thisT-lastT)/lastT*100).toFixed(1):null;
+  const catT={};thisE.forEach(t=>{catT[t.category]=(catT[t.category]||0)+t.amount});
+  const topId=Object.entries(catT).sort((a,b)=>b[1]-a[1])[0];
+  const topCat=topId?allCats.find(c=>c.id===topId[0]):null;
+  const pmC={};thisE.forEach(t=>{pmC[t.paymentMethod]=(pmC[t.paymentMethod]||0)+1});
+  const topPM=Object.entries(pmC).sort((a,b)=>b[1]-a[1])[0];
+  const days=Math.min(now.getDate(),new Date(tY,tM+1,0).getDate());
+  const avgD=days?thisT/days:0,pred=avgD*new Date(tY,tM+1,0).getDate();
+  const ins=[
+    pct!==null&&{icon:parseFloat(pct)<=0?"📉":"📈",col:parseFloat(pct)<=0?"#00e5a0":"#ff6b6b",label:parseFloat(pct)<=0?"Saving more":"Spending more",val:`${Math.abs(pct)}% vs last month`},
+    topCat&&{icon:topCat.icon,col:topCat.color,label:`Top: ${topCat.label}`,val:fmt(topId[1])},
+    topPM&&{icon:"💳",col:"#74b9ff",label:"Fav payment",val:topPM[0]},
+    avgD>0&&{icon:"📅",col:"#a29bfe",label:"Daily average",val:fmtS(avgD)},
+    avgD>0&&{icon:"🔮",col:"#fd79a8",label:"Month forecast",val:fmt(pred)},
+    thisE.length===0&&{icon:"🎉",col:"#00e5a0",label:"Clean slate!",val:"No expenses yet"},
+  ].filter(Boolean);
+  if(!ins.length)return null;
+  return(
+    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+      {ins.map((ins,i)=>(
+        <div key={i} style={{background:darkMode?`linear-gradient(135deg,${ins.col}14,${ins.col}07)`:C.card,borderRadius:18,padding:"14px",border:`1px solid ${ins.col}22`,boxShadow:darkMode?`0 0 20px ${ins.col}0a`:"0 2px 10px rgba(0,0,0,0.06)"}}>
+          <div style={{fontSize:24,marginBottom:8}}>{ins.icon}</div>
+          <div style={{color:C.sub,fontSize:10,marginBottom:3,fontWeight:600}}>{ins.label}</div>
+          <div style={{color:ins.col,fontWeight:900,fontSize:13,lineHeight:1.3}}>{ins.val}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+function SwipeCard({onSwipeLeft,onSwipeRight,children}){
+  const sx=useRef(null);const [off,setOff]=useState(0);const [act,setAct]=useState(null);
+  return(
+    <div style={{position:"relative",overflow:"hidden",borderRadius:20}}>
+      {act==="delete"&&<div style={{position:"absolute",right:0,top:0,bottom:0,width:82,background:"linear-gradient(135deg,#ff6b6b,#ee5a24)",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:700,fontSize:11,borderRadius:"0 20px 20px 0",flexDirection:"column",gap:3}}>🗑️<span style={{fontSize:9}}>Delete</span></div>}
+      {act==="edit"&&<div style={{position:"absolute",left:0,top:0,bottom:0,width:82,background:"linear-gradient(135deg,#74b9ff,#0984e3)",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:700,fontSize:11,borderRadius:"20px 0 0 20px",flexDirection:"column",gap:3}}>✏️<span style={{fontSize:9}}>Edit</span></div>}
+      <div
+        onTouchStart={e=>{sx.current=e.touches[0].clientX}}
+        onTouchMove={e=>{if(sx.current===null)return;const dx=e.touches[0].clientX-sx.current;setOff(dx);setAct(dx<-40?"delete":dx>40?"edit":null)}}
+        onTouchEnd={()=>{if(off<-80&&onSwipeRight)onSwipeRight();else if(off>80&&onSwipeLeft)onSwipeLeft();setOff(0);setAct(null);sx.current=null}}
+        style={{transform:`translateX(${Math.max(-82,Math.min(82,off))}px)`,transition:off===0?"transform 0.3s cubic-bezier(0.34,1.56,0.64,1)":"none"}}>
+        {children}
+      </div>
+    </div>
+  );
+}
+function CatIcon({cat,size=50}){
+  const r=size*0.3;
+  if(cat.isImage&&cat.icon){
+    return(
+      <div style={{width:size,height:size,borderRadius:size*0.3,overflow:"hidden",flexShrink:0,boxShadow:`0 4px 14px ${cat.color||"#888"}35`,border:`1px solid ${cat.color||"#888"}30`}}>
+        <img src={cat.icon} alt={cat.label} style={{width:"100%",height:"100%",objectFit:"cover"}}/>
+      </div>
+    );
+  }
+  return(
+    <div style={{width:size,height:size,borderRadius:size*0.3,background:cat.grad||`linear-gradient(135deg,${cat.color||"#888"},${cat.color||"#888"}88)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:size*0.48,flexShrink:0,boxShadow:`0 4px 14px ${cat.color||"#888"}35`}}>
+      {cat.icon}
+    </div>
+  );
+}
+function TxCard({tx,allCats,onDelete,onEdit,darkMode}){
+  const C=darkMode?DK:LT;
+  const cat=allCats.find(c=>c.id===tx.category)||{icon:"💰",color:"#888",grad:"linear-gradient(135deg,#888,#555)",label:"Other"};
+  const isE=tx.type==="expense",isI=tx.type==="income";
+  const amtCol=isE?"#ff6b6b":isI?"#00e5a0":"#74b9ff";
+  return(
+    <SwipeCard onSwipeLeft={onEdit} onSwipeRight={onDelete}>
+      <div style={{background:C.card,borderRadius:20,padding:"13px 16px",display:"flex",alignItems:"center",gap:14,border:`0.5px solid ${C.border}`,boxShadow:darkMode?"0 2px 14px rgba(0,0,0,0.25)":"0 2px 12px rgba(0,0,0,0.06)"}}>
+        <CatIcon cat={cat} size={50}/>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{color:C.text,fontWeight:700,fontSize:14,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{tx.note||cat.label}</div>
+          <div style={{display:"flex",gap:6,marginTop:4,alignItems:"center",flexWrap:"wrap"}}>
+            <span style={{color:C.sub2,fontSize:10,background:C.card2,padding:"2px 8px",borderRadius:8,fontWeight:600}}>{tx.paymentMethod}</span>
+            <span style={{color:C.sub2,fontSize:10}}>{tx.time}</span>
+          </div>
+        </div>
+        <div style={{textAlign:"right",flexShrink:0}}>
+          <div style={{color:amtCol,fontWeight:900,fontSize:16}}>{isE?"-":isI?"+":"↔"}{fmt(tx.amount)}</div>
+          <div style={{color:C.sub2,fontSize:10,marginTop:3}}>{cat.label}</div>
+        </div>
+      </div>
+    </SwipeCard>
+  );
+}
+// ── Custom Date Picker (Android WebView safe) ─────────────────────────
+const MONTHS_FULL=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DAYS_SHORT=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+function DatePickerModal({open,value,onChange,onClose}){
+  const parsed=value?new Date(value+"T12:00:00"):new Date();
+  const [selYear,setSelYear]=useState(parsed.getFullYear());
+  const [selMonth,setSelMonth]=useState(parsed.getMonth());
+  const [selDay,setSelDay]=useState(parsed.getDate());
+  const [view,setView]=useState("day"); // "day"|"month"|"year"
+
+  useEffect(()=>{
+    if(value){const d=new Date(value+"T12:00:00");setSelYear(d.getFullYear());setSelMonth(d.getMonth());setSelDay(d.getDate())}
+  },[value,open]);
+
+  if(!open)return null;
+
+  const daysInMonth=new Date(selYear,selMonth+1,0).getDate();
+  const firstDay=new Date(selYear,selMonth,1).getDay();
+  const today=new Date();
+  const todayStr=today.toISOString().split("T")[0];
+  const years=Array.from({length:11},(_,i)=>today.getFullYear()-5+i);
+
+  const confirm=()=>{
+    const mm=String(selMonth+1).padStart(2,"0");
+    const dd=String(selDay).padStart(2,"0");
+    onChange(`${selYear}-${mm}-${dd}`);
+    onClose();
+  };
+
+  return(
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:3000,display:"flex",alignItems:"flex-end",backdropFilter:"blur(8px)"}} onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div style={{width:"100%",background:"#0f1628",borderRadius:"28px 28px 0 0",padding:"20px 20px 40px"}}>
+        <div style={{width:40,height:4,background:"rgba(255,255,255,0.12)",borderRadius:2,margin:"0 auto 16px"}}/>
+
+        {/* Header */}
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+          <div style={{color:"rgba(255,255,255,0.5)",fontSize:12,fontWeight:600}}>SELECT DATE</div>
+          <div style={{display:"flex",gap:8}}>
+            <button onClick={()=>setView(v=>v==="month"?"day":"month")}
+              style={{background:"rgba(255,255,255,0.07)",border:"none",borderRadius:10,padding:"6px 12px",color:"#00e5a0",fontWeight:700,fontSize:12,cursor:"pointer"}}>
+              {MONTHS_FULL[selMonth].slice(0,3)} {selYear}
+            </button>
+          </div>
+        </div>
+
+        {/* MONTH VIEW */}
+        {view==="month"&&(
+          <div>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+              <button onClick={()=>setSelYear(y=>y-1)} style={{background:"rgba(255,255,255,0.07)",border:"none",borderRadius:10,width:36,height:36,color:"#fff",cursor:"pointer",fontSize:18}}>‹</button>
+              <button onClick={()=>setView("year")} style={{color:"#00e5a0",fontWeight:800,fontSize:16,background:"none",border:"none",cursor:"pointer"}}>{selYear}</button>
+              <button onClick={()=>setSelYear(y=>y+1)} style={{background:"rgba(255,255,255,0.07)",border:"none",borderRadius:10,width:36,height:36,color:"#fff",cursor:"pointer",fontSize:18}}>›</button>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8}}>
+              {MONTHS_FULL.map((m,i)=>(
+                <button key={m} onClick={()=>{setSelMonth(i);setView("day")}}
+                  style={{padding:"12px 0",borderRadius:14,border:selMonth===i?"2px solid #00e5a0":"1px solid rgba(255,255,255,0.08)",background:selMonth===i?"rgba(0,229,160,0.15)":"rgba(255,255,255,0.04)",color:selMonth===i?"#00e5a0":"#fff",fontWeight:selMonth===i?800:400,fontSize:13,cursor:"pointer"}}>
+                  {m.slice(0,3)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* YEAR VIEW */}
+        {view==="year"&&(
+          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,maxHeight:220,overflowY:"auto"}}>
+            {years.map(y=>(
+              <button key={y} onClick={()=>{setSelYear(y);setView("month")}}
+                style={{padding:"12px 0",borderRadius:14,border:selYear===y?"2px solid #00e5a0":"1px solid rgba(255,255,255,0.08)",background:selYear===y?"rgba(0,229,160,0.15)":"rgba(255,255,255,0.04)",color:selYear===y?"#00e5a0":"#fff",fontWeight:selYear===y?800:400,fontSize:14,cursor:"pointer"}}>
+                {y}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* DAY VIEW */}
+        {view==="day"&&(
+          <div>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+              <button onClick={()=>{if(selMonth===0){setSelMonth(11);setSelYear(y=>y-1)}else setSelMonth(m=>m-1)}}
+                style={{background:"rgba(255,255,255,0.07)",border:"none",borderRadius:10,width:36,height:36,color:"#fff",cursor:"pointer",fontSize:18}}>‹</button>
+              <button onClick={()=>setView("month")} style={{color:"#fff",fontWeight:800,fontSize:15,background:"none",border:"none",cursor:"pointer"}}>{MONTHS_FULL[selMonth]} {selYear}</button>
+              <button onClick={()=>{if(selMonth===11){setSelMonth(0);setSelYear(y=>y+1)}else setSelMonth(m=>m+1)}}
+                style={{background:"rgba(255,255,255,0.07)",border:"none",borderRadius:10,width:36,height:36,color:"#fff",cursor:"pointer",fontSize:18}}>›</button>
+            </div>
+
+            {/* Day headers */}
+            <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",marginBottom:6}}>
+              {DAYS_SHORT.map(d=><div key={d} style={{textAlign:"center",color:"rgba(255,255,255,0.3)",fontSize:10,fontWeight:700,padding:"4px 0"}}>{d}</div>)}
+            </div>
+
+            {/* Day grid */}
+            <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:3}}>
+              {Array.from({length:firstDay},(_,i)=><div key={"e"+i}/>)}
+              {Array.from({length:daysInMonth},(_,i)=>{
+                const d=i+1;
+                const thisDateStr=`${selYear}-${String(selMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+                const isSel=selDay===d;
+                const isToday=thisDateStr===todayStr;
+                return(
+                  <button key={d} onClick={()=>setSelDay(d)}
+                    style={{padding:"8px 0",borderRadius:10,border:"none",
+                      background:isSel?"linear-gradient(135deg,#00e5a0,#00b4d8)":isToday?"rgba(0,229,160,0.12)":"transparent",
+                      color:isSel?"#000":isToday?"#00e5a0":"#fff",
+                      fontWeight:isSel||isToday?800:400,fontSize:13,cursor:"pointer",
+                      boxShadow:isSel?"0 2px 10px rgba(0,229,160,0.4)":"none",
+                      outline:isToday&&!isSel?"1px solid rgba(0,229,160,0.3)":"none"}}>
+                    {d}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Confirm */}
+        {view==="day"&&(
+          <button onClick={confirm}
+            style={{width:"100%",padding:15,borderRadius:18,border:"none",background:"linear-gradient(135deg,#00e5a0,#00b4d8)",color:"#000",fontWeight:800,fontSize:15,cursor:"pointer",marginTop:16,boxShadow:"0 6px 20px rgba(0,229,160,0.35)"}}>
+            ✓ Confirm — {MONTHS_FULL[selMonth].slice(0,3)} {selDay}, {selYear}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Custom Time Picker (Android WebView safe) ─────────────────────────
+function TimePickerModal({open,value,onChange,onClose}){
+  const parseTime=v=>{if(!v)return{h:12,m:0,ampm:"AM"};const [hh,mm]=v.split(":");let h=parseInt(hh),m=parseInt(mm);const ap=h>=12?"PM":"AM";if(h===0)h=12;else if(h>12)h=h-12;return{h,m,ampm:ap}};
+  const {h:ph,m:pm2,ampm:pap}=parseTime(value);
+  const [hour,setHour]=useState(ph);
+  const [minute,setMinute]=useState(pm2);
+  const [ampm,setAmpm]=useState(pap);
+
+  useEffect(()=>{if(value){const p=parseTime(value);setHour(p.h);setMinute(p.m);setAmpm(p.ampm)}},[value,open]);
+
+  if(!open)return null;
+
+  const confirm=()=>{
+    let h24=hour;
+    if(ampm==="AM"&&hour===12)h24=0;
+    else if(ampm==="PM"&&hour!==12)h24=hour+12;
+    onChange(`${String(h24).padStart(2,"0")}:${String(minute).padStart(2,"0")}`);
+    onClose();
+  };
+
+  const hours=Array.from({length:12},(_,i)=>i+1);
+  const minutes=Array.from({length:60},(_,i)=>i);
+
+  const BtnStyle=(active)=>({
+    padding:"10px 0",borderRadius:12,border:"none",
+    background:active?"linear-gradient(135deg,#00e5a0,#00b4d8)":"rgba(255,255,255,0.05)",
+    color:active?"#000":"#fff",fontWeight:active?800:400,
+    fontSize:15,cursor:"pointer",transition:"all 0.15s",
+    boxShadow:active?"0 2px 10px rgba(0,229,160,0.4)":"none"
+  });
+
+  return(
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:3000,display:"flex",alignItems:"flex-end",backdropFilter:"blur(8px)"}} onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div style={{width:"100%",background:"#0f1628",borderRadius:"28px 28px 0 0",padding:"20px 20px 40px"}}>
+        <div style={{width:40,height:4,background:"rgba(255,255,255,0.12)",borderRadius:2,margin:"0 auto 18px"}}/>
+        <div style={{color:"rgba(255,255,255,0.5)",fontSize:12,fontWeight:600,marginBottom:16}}>SELECT TIME</div>
+
+        {/* Big time display */}
+        <div style={{textAlign:"center",marginBottom:20}}>
+          <span style={{color:"#fff",fontSize:52,fontWeight:900,letterSpacing:"-2px"}}>
+            {String(hour).padStart(2,"0")}:{String(minute).padStart(2,"0")}
+          </span>
+          <span style={{color:"#00e5a0",fontSize:24,fontWeight:800,marginLeft:10}}>{ampm}</span>
+        </div>
+
+        {/* AM/PM */}
+        <div style={{display:"flex",gap:10,marginBottom:18,justifyContent:"center"}}>
+          {["AM","PM"].map(ap=>(
+            <button key={ap} onClick={()=>setAmpm(ap)}
+              style={{...BtnStyle(ampm===ap),padding:"10px 36px",fontSize:16}}>
+              {ap}
+            </button>
+          ))}
+        </div>
+
+        {/* Hours */}
+        <div style={{color:"rgba(255,255,255,0.35)",fontSize:10,fontWeight:700,letterSpacing:1.5,marginBottom:8}}>HOUR</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:6,marginBottom:16}}>
+          {hours.map(h=>(
+            <button key={h} onClick={()=>setHour(h)} style={BtnStyle(hour===h)}>{h}</button>
+          ))}
+        </div>
+
+        {/* Minutes */}
+        <div style={{color:"rgba(255,255,255,0.35)",fontSize:10,fontWeight:700,letterSpacing:1.5,marginBottom:8}}>MINUTE</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:6,marginBottom:18,maxHeight:140,overflowY:"auto"}}>
+          {minutes.filter(m=>m%5===0).map(m=>(
+            <button key={m} onClick={()=>setMinute(m)} style={BtnStyle(minute===m||(!minutes.filter(x=>x%5===0).includes(minute)&&m===0))}>{String(m).padStart(2,"0")}</button>
+          ))}
+        </div>
+
+        {/* Fine minute adjust */}
+        <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:16,marginBottom:18}}>
+          <button onClick={()=>setMinute(m=>(m-1+60)%60)} style={{width:44,height:44,borderRadius:12,background:"rgba(255,255,255,0.07)",border:"none",color:"#fff",fontSize:22,cursor:"pointer"}}>−</button>
+          <span style={{color:"#fff",fontWeight:700,fontSize:16,minWidth:80,textAlign:"center"}}>:{String(minute).padStart(2,"0")} min</span>
+          <button onClick={()=>setMinute(m=>(m+1)%60)} style={{width:44,height:44,borderRadius:12,background:"rgba(255,255,255,0.07)",border:"none",color:"#fff",fontSize:22,cursor:"pointer"}}>+</button>
+        </div>
+
+        <button onClick={confirm}
+          style={{width:"100%",padding:15,borderRadius:18,border:"none",background:"linear-gradient(135deg,#00e5a0,#00b4d8)",color:"#000",fontWeight:800,fontSize:15,cursor:"pointer",boxShadow:"0 6px 20px rgba(0,229,160,0.35)"}}>
+          ✓ Confirm — {String(hour).padStart(2,"0")}:{String(minute).padStart(2,"0")} {ampm}
+        </button>
+      </div>
+    </div>
+  );
+}
+function AddCustomCatModal({open,onClose,onSave,txType}){
+  const [name,setName]=useState("");
+  const [icon,setIcon]=useState("📦");
+  const [color,setColor]=useState("#00e5a0");
+  const [tab,setTab]=useState("emoji");
+  const [customImg,setCustomImg]=useState(null);
+  const [imgError,setImgError]=useState("");
+
+  if(!open)return null;
+
+  const reset=()=>{setName("");setIcon("📦");setColor("#00e5a0");setTab("emoji");setCustomImg(null);setImgError("")};
+
+  const handleFile=e=>{
+    const file=e.target.files[0];
+    if(!file)return;
+    const allowed=["image/jpeg","image/jpg","image/png","image/webp"];
+    if(!allowed.includes(file.type)){setImgError("Only JPG, PNG or WebP images allowed");return}
+    if(file.size>2*1024*1024){setImgError("Image must be under 2MB");return}
+    setImgError("");
+    const reader=new FileReader();
+    reader.onload=ev=>{setCustomImg(ev.target.result);setIcon(null)};
+    reader.readAsDataURL(file);
+  };
+
+  const save=()=>{
+    if(!name.trim())return;
+    const catIcon=tab==="image"&&customImg?customImg:icon;
+    onSave({
+      id:"c"+Date.now(),
+      label:name.trim(),
+      icon:catIcon,
+      isImage:tab==="image"&&!!customImg,
+      color,
+      type:txType,
+      grad:`linear-gradient(135deg,${color},${color}88)`
+    });
+    reset();
+    onClose();
+  };
+
+  const preview=tab==="image"&&customImg?customImg:icon;
+  const isImg=tab==="image"&&customImg;
+
+  return(
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.82)",zIndex:2000,display:"flex",alignItems:"flex-end",backdropFilter:"blur(6px)"}} onClick={e=>e.target===e.currentTarget&&(reset(),onClose())}>
+      <div style={{width:"100%",background:DK.bg2,borderRadius:"28px 28px 0 0",padding:"20px 20px 44px",maxHeight:"92vh",overflowY:"auto"}}>
+        <div style={{width:40,height:4,background:"rgba(255,255,255,0.12)",borderRadius:2,margin:"0 auto 20px"}}/>
+        <div style={{color:"#fff",fontWeight:800,fontSize:18,marginBottom:18}}>New Category</div>
+
+        {/* Name */}
+        <input value={name} onChange={e=>setName(e.target.value)} placeholder="Category name..."
+          style={{width:"100%",background:"rgba(255,255,255,0.07)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:14,padding:"13px 16px",color:"#fff",fontSize:14,marginBottom:16}}/>
+
+        {/* Tab Switch */}
+        <div style={{display:"flex",background:"rgba(255,255,255,0.05)",borderRadius:14,padding:4,marginBottom:16,gap:4}}>
+          {[["emoji","😊 Emoji Icon"],["image","🖼️ Custom Image"]].map(([t,l])=>(
+            <button key={t} onClick={()=>setTab(t)}
+              style={{flex:1,padding:"9px 0",borderRadius:11,border:"none",
+                background:tab===t?"rgba(0,229,160,0.15)":"transparent",
+                color:tab===t?"#00e5a0":"rgba(255,255,255,0.4)",
+                fontWeight:tab===t?700:500,fontSize:12,cursor:"pointer",transition:"all 0.2s",
+                boxShadow:tab===t?"inset 0 0 0 1px rgba(0,229,160,0.35)":"none"}}>
+              {l}
+            </button>
+          ))}
+        </div>
+
+        {/* EMOJI TAB */}
+        {tab==="emoji"&&<>
+          <div style={{color:"rgba(255,255,255,0.35)",fontSize:10,marginBottom:10,fontWeight:700,letterSpacing:1.5}}>CHOOSE ICON</div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:6,marginBottom:18,maxHeight:170,overflowY:"auto"}}>
+            {CAT_ICONS_LIST.map(ic=>(
+              <button key={ic} onClick={()=>setIcon(ic)}
+                style={{height:44,borderRadius:12,border:icon===ic?"2px solid #00e5a0":"1px solid rgba(255,255,255,0.07)",background:icon===ic?"rgba(0,229,160,0.12)":"rgba(255,255,255,0.04)",cursor:"pointer",fontSize:22,display:"flex",alignItems:"center",justifyContent:"center"}}>
+                {ic}
+              </button>
+            ))}
+          </div>
+        </>}
+
+        {/* IMAGE TAB */}
+        {tab==="image"&&<>
+          <div style={{color:"rgba(255,255,255,0.35)",fontSize:10,marginBottom:12,fontWeight:700,letterSpacing:1.5}}>UPLOAD IMAGE</div>
+
+          {/* File input wrapped in label — works in Android WebView */}
+          <label htmlFor="cat-img-upload" style={{display:"block",cursor:"pointer",marginBottom:12}}>
+            <div style={{border:"2px dashed rgba(0,229,160,0.3)",borderRadius:18,padding:"24px 16px",textAlign:"center",background:"rgba(0,229,160,0.04)",transition:"all 0.2s",position:"relative",overflow:"hidden"}}>
+              {customImg?(
+                <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:10}}>
+                  <img src={customImg} alt="preview" style={{width:80,height:80,borderRadius:18,objectFit:"cover",border:"2px solid rgba(0,229,160,0.4)",boxShadow:"0 4px 16px rgba(0,229,160,0.2)"}}/>
+                  <div style={{color:"#00e5a0",fontSize:13,fontWeight:700}}>✓ Image selected</div>
+                  <div style={{color:"rgba(255,255,255,0.35)",fontSize:11}}>Tap to change image</div>
+                </div>
+              ):(
+                <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:10}}>
+                  <div style={{width:64,height:64,borderRadius:18,background:"rgba(0,229,160,0.1)",border:"1px solid rgba(0,229,160,0.2)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:30}}>📷</div>
+                  <div style={{color:"#00e5a0",fontSize:14,fontWeight:700}}>Tap to choose image</div>
+                  <div style={{color:"rgba(255,255,255,0.4)",fontSize:11}}>JPG · PNG · WebP · Max 2MB</div>
+                </div>
+              )}
+            </div>
+            <input
+              id="cat-img-upload"
+              type="file"
+              accept="image/jpeg,image/jpg,image/png,image/webp"
+              onChange={handleFile}
+              style={{position:"absolute",width:1,height:1,opacity:0,overflow:"hidden",zIndex:-1}}
+            />
+          </label>
+
+          {imgError&&<div style={{color:"#ff6b6b",fontSize:12,marginBottom:10,padding:"8px 12px",background:"rgba(255,107,107,0.1)",borderRadius:10,border:"1px solid rgba(255,107,107,0.2)"}}>{imgError}</div>}
+
+          {customImg&&(
+            <button onClick={()=>{setCustomImg(null);setIcon("📦")}}
+              style={{width:"100%",padding:"9px",borderRadius:12,border:"1px solid rgba(255,107,107,0.3)",background:"rgba(255,107,107,0.08)",color:"#ff6b6b",fontWeight:700,fontSize:13,cursor:"pointer",marginBottom:10}}>
+              🗑️ Remove image
+            </button>
+          )}
+
+          {/* Tips */}
+          <div style={{display:"flex",gap:7,flexWrap:"wrap",marginBottom:16}}>
+            {["Square image works best","Clear/white background","Min 64×64 px"].map(tip=>(
+              <div key={tip} style={{background:"rgba(255,255,255,0.05)",border:"0.5px solid rgba(255,255,255,0.08)",borderRadius:20,padding:"4px 10px",color:"rgba(255,255,255,0.4)",fontSize:10}}>💡 {tip}</div>
+            ))}
+          </div>
+        </>}
+
+        {/* COLOR */}
+        <div style={{color:"rgba(255,255,255,0.35)",fontSize:10,marginBottom:10,fontWeight:700,letterSpacing:1.5}}>CHOOSE COLOR</div>
+        <div style={{display:"flex",gap:8,marginBottom:18,flexWrap:"wrap"}}>
+          {PALETTE.map(c=>(
+            <button key={c} onClick={()=>setColor(c)}
+              style={{width:30,height:30,borderRadius:"50%",border:color===c?"3px solid #fff":"2px solid transparent",background:c,cursor:"pointer",boxShadow:color===c?`0 0 12px ${c}99`:"none",transition:"all 0.2s"}}/>
+          ))}
+        </div>
+
+        {/* Live Preview */}
+        <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:18,padding:"14px 16px",background:`linear-gradient(135deg,${color}22,${color}0a)`,borderRadius:16,border:`1px solid ${color}33`}}>
+          <div style={{width:52,height:52,borderRadius:15,background:isImg?"transparent":`linear-gradient(135deg,${color},${color}88)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:26,boxShadow:`0 4px 14px ${color}45`,overflow:"hidden",flexShrink:0}}>
+            {isImg?(
+              <img src={customImg} alt="cat" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:15}}/>
+            ):(
+              <span>{icon}</span>
+            )}
+          </div>
+          <div>
+            <div style={{color:"#fff",fontWeight:700,fontSize:16}}>{name||"Preview Name"}</div>
+            <div style={{color,fontSize:12,marginTop:3,textTransform:"capitalize"}}>{txType}</div>
+          </div>
+        </div>
+
+        <button onClick={save} disabled={!name.trim()||(tab==="image"&&!customImg&&!icon)}
+          style={{width:"100%",padding:16,borderRadius:18,border:"none",
+            background:!name.trim()?"rgba(255,255,255,0.07)":"linear-gradient(135deg,#00e5a0,#00b4d8)",
+            color:!name.trim()?"rgba(255,255,255,0.2)":"#000",
+            fontWeight:800,fontSize:15,cursor:!name.trim()?"default":"pointer",
+            boxShadow:!name.trim()?"none":"0 6px 22px rgba(0,229,160,0.35)"}}>
+          Add Category
+        </button>
+      </div>
+    </div>
+  );
+}
+function AddModal({open,onClose,onSave,editTx,customCats,setCustomCats,bankAccounts}){
+  const [type,setType]=useState("expense"),[amount,setAmount]=useState(""),[category,setCategory]=useState(""),
+    [note,setNote]=useState(""),[pm,setPm]=useState("UPI"),[date,setDate]=useState(todayStr()),
+    [time,setTime]=useState(nowTime()),[accId,setAccId]=useState(bankAccounts[0]?.id||""),[addCat,setAddCat]=useState(false),
+    [showDatePicker,setShowDatePicker]=useState(false),[showTimePicker,setShowTimePicker]=useState(false);
+  useEffect(()=>{
+    if(editTx){setType(editTx.type);setAmount(String(editTx.amount));setCategory(editTx.category);setNote(editTx.note||"");setPm(editTx.paymentMethod||"UPI");setDate(editTx.date);setTime(editTx.time);setAccId(editTx.accountId||"");}
+    else{setType("expense");setAmount("");setCategory("");setNote("");setPm("UPI");setDate(todayStr());setTime(nowTime());setAccId(bankAccounts[0]?.id||"");}
+  },[editTx,open]);
+  const baseCats={expense:CAT_EXP,income:CAT_INC,transfer:CAT_TRF};
+  const cats=[...(baseCats[type]||[]),...customCats.filter(c=>c.type===type)];
+  const save=()=>{if(!amount||!category)return;onSave({id:editTx?.id||("tx"+Date.now()),type,amount:parseFloat(amount),category,note,paymentMethod:pm,date,time,accountId:accId,createdAt:editTx?.createdAt||isoNow()});onClose()};
+  const tc={expense:{l:"Expense",c:"#ff6b6b"},income:{l:"Income",c:"#00e5a0"},transfer:{l:"Transfer",c:"#74b9ff"}};
+  if(!open)return null;
+  return(
+    <>
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.82)",zIndex:1000,display:"flex",alignItems:"flex-end",backdropFilter:"blur(6px)"}} onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div style={{width:"100%",background:DK.bg2,borderRadius:"28px 28px 0 0",padding:"20px 20px 44px",maxHeight:"92vh",overflowY:"auto"}}>
+        <div style={{width:40,height:4,background:"rgba(255,255,255,0.12)",borderRadius:2,margin:"0 auto 20px"}}/>
+        <div style={{color:"#fff",fontWeight:800,fontSize:19,marginBottom:18}}>{editTx?"Edit":"Add"} Transaction</div>
+        <div style={{display:"flex",background:"rgba(255,255,255,0.05)",borderRadius:16,padding:4,marginBottom:18,gap:4}}>
+          {Object.entries(tc).map(([t,conf])=>(
+            <button key={t} onClick={()=>{setType(t);setCategory("")}}
+              style={{flex:1,padding:"10px 0",borderRadius:13,border:"none",background:type===t?`${conf.c}22`:"transparent",color:type===t?conf.c:"rgba(255,255,255,0.4)",fontWeight:700,fontSize:12,cursor:"pointer",transition:"all 0.2s",boxShadow:type===t?`inset 0 0 0 1px ${conf.c}44`:"none"}}>
+              {conf.l}
+            </button>
+          ))}
+        </div>
+        <div style={{background:"rgba(255,255,255,0.05)",borderRadius:20,padding:"18px 20px",marginBottom:16,border:`1px solid ${tc[type].c}30`,boxShadow:`0 0 24px ${tc[type].c}0e`}}>
+          <div style={{color:"rgba(255,255,255,0.3)",fontSize:10,marginBottom:6,fontWeight:700,letterSpacing:1.5}}>AMOUNT</div>
+          <div style={{display:"flex",alignItems:"center",gap:6}}>
+            <span style={{color:tc[type].c,fontSize:26,fontWeight:300}}>₹</span>
+            <input value={amount} onChange={e=>setAmount(e.target.value)} type="number" placeholder="0.00" inputMode="decimal"
+              style={{flex:1,background:"none",border:"none",color:"#fff",fontSize:34,fontWeight:900,letterSpacing:"-1px"}}/>
+          </div>
+        </div>
+        <div style={{color:"rgba(255,255,255,0.35)",fontSize:10,marginBottom:10,fontWeight:700,letterSpacing:1.5}}>CATEGORY</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,marginBottom:16}}>
+          {cats.map(c=>(
+            <button key={c.id} onClick={()=>setCategory(c.id)}
+              style={{padding:"11px 4px",borderRadius:16,border:category===c.id?`2px solid ${c.color}`:"1.5px solid rgba(255,255,255,0.07)",background:category===c.id?`${c.color}18`:"rgba(255,255,255,0.04)",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:5,boxShadow:category===c.id?`0 0 18px ${c.color}30`:"none",transition:"all 0.2s"}}>
+              {c.isImage&&c.icon?(
+                <div style={{width:40,height:40,borderRadius:12,overflow:"hidden",boxShadow:`0 4px 12px ${c.color}30`}}>
+                  <img src={c.icon} alt={c.label} style={{width:"100%",height:"100%",objectFit:"cover"}}/>
+                </div>
+              ):(
+                <div style={{width:40,height:40,borderRadius:12,background:c.grad||`linear-gradient(135deg,${c.color},${c.color}88)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,boxShadow:`0 4px 12px ${c.color}30`}}>{c.icon}</div>
+              )}
+              <span style={{color:category===c.id?c.color:"rgba(255,255,255,0.45)",fontSize:9,fontWeight:category===c.id?800:400,textAlign:"center",lineHeight:1.2}}>{c.label.length>9?c.label.slice(0,9)+"…":c.label}</span>
+            </button>
+          ))}
+          <button onClick={()=>setAddCat(true)} style={{padding:"11px 4px",borderRadius:16,border:"1.5px dashed rgba(0,229,160,0.35)",background:"rgba(0,229,160,0.04)",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:5}}>
+            <div style={{width:40,height:40,borderRadius:12,background:"rgba(0,229,160,0.1)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,color:"#00e5a0"}}>＋</div>
+            <span style={{color:"#00e5a0",fontSize:9,fontWeight:700}}>New</span>
+          </button>
+        </div>
+        <input value={note} onChange={e=>setNote(e.target.value)} placeholder="📝 Add a note..." style={{width:"100%",background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:14,padding:"13px 16px",color:"#fff",fontSize:14,marginBottom:12}}/>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:12}}>
+          <button onClick={()=>setShowDatePicker(true)}
+            style={{background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:14,padding:"13px 14px",color:"#fff",fontSize:13,cursor:"pointer",textAlign:"left",display:"flex",alignItems:"center",gap:8}}>
+            <span style={{fontSize:16}}>📅</span>
+            <div>
+              <div style={{color:"rgba(255,255,255,0.35)",fontSize:9,fontWeight:700,letterSpacing:1,marginBottom:2}}>DATE</div>
+              <div style={{fontWeight:700,fontSize:12}}>{date?new Date(date+"T12:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"Select date"}</div>
+            </div>
+          </button>
+          <button onClick={()=>setShowTimePicker(true)}
+            style={{background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:14,padding:"13px 14px",color:"#fff",fontSize:13,cursor:"pointer",textAlign:"left",display:"flex",alignItems:"center",gap:8}}>
+            <span style={{fontSize:16}}>🕐</span>
+            <div>
+              <div style={{color:"rgba(255,255,255,0.35)",fontSize:9,fontWeight:700,letterSpacing:1,marginBottom:2}}>TIME</div>
+              <div style={{fontWeight:700,fontSize:12}}>{time?`${time} ${parseInt(time.split(":")[0])>=12?"PM":"AM"}`:"Select time"}</div>
+            </div>
+          </button>
+        </div>
+        <select value={pm} onChange={e=>setPm(e.target.value)} style={{width:"100%",background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:14,padding:"12px 14px",color:"#fff",fontSize:14,marginBottom:12,colorScheme:"dark"}}>
+          {PAYMENT_METHODS.map(m=><option key={m} value={m} style={{background:"#0f1628"}}>{m}</option>)}
+        </select>
+        {bankAccounts.length>0&&<select value={accId} onChange={e=>setAccId(e.target.value)} style={{width:"100%",background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:14,padding:"12px 14px",color:"#fff",fontSize:14,marginBottom:16,colorScheme:"dark"}}>
+          {bankAccounts.map(a=><option key={a.id} value={a.id} style={{background:"#0f1628"}}>{a.icon} {a.name}</option>)}
+        </select>}
+        <button onClick={save} disabled={!amount||!category} style={{width:"100%",padding:17,borderRadius:20,border:"none",background:!amount||!category?"rgba(255,255,255,0.07)":"linear-gradient(135deg,#00e5a0,#00b4d8)",color:!amount||!category?"rgba(255,255,255,0.2)":"#000",fontWeight:800,fontSize:16,cursor:!amount||!category?"default":"pointer",boxShadow:!amount||!category?"none":"0 8px 28px rgba(0,229,160,0.35)",transition:"all 0.2s"}}>
+          {editTx?"Update Transaction":"Save Transaction"}
+        </button>
+      </div>
+    </div>
+    <AddCustomCatModal open={addCat} onClose={()=>setAddCat(false)} onSave={c=>{setCustomCats(p=>[...p,c]);setCategory(c.id)}} txType={type}/>
+    <DatePickerModal open={showDatePicker} value={date} onChange={setDate} onClose={()=>setShowDatePicker(false)}/>
+    <TimePickerModal open={showTimePicker} value={time} onChange={setTime} onClose={()=>setShowTimePicker(false)}/>
+    </>
+  );
+}
+function BudgetModal({open,onClose,budgets,onSave,allCats,darkMode}){
+  const C=darkMode?DK:LT;const [items,setItems]=useState(budgets);
+  useEffect(()=>setItems(budgets),[budgets]);
+  if(!open)return null;
+  return(
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.82)",zIndex:1000,display:"flex",alignItems:"flex-end",backdropFilter:"blur(6px)"}} onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div style={{width:"100%",background:darkMode?DK.bg2:LT.bg2,borderRadius:"28px 28px 0 0",padding:"20px 20px 44px",maxHeight:"80vh",overflowY:"auto"}}>
+        <div style={{width:40,height:4,background:"rgba(255,255,255,0.12)",borderRadius:2,margin:"0 auto 20px"}}/>
+        <div style={{color:C.text,fontWeight:800,fontSize:18,marginBottom:18}}>Budget Controls</div>
+        {items.map((b,i)=>{
+          const cat=allCats.find(c=>c.id===b.catId)||{icon:"📦",label:b.catId,color:"#888",grad:"linear-gradient(135deg,#888,#555)"};
+          const pct=Math.min(100,(b.spent/b.limit)*100),over=pct>80;
+          return(
+            <div key={b.catId} style={{background:darkMode?"rgba(255,255,255,0.04)":"rgba(0,0,0,0.03)",borderRadius:18,padding:"14px 16px",marginBottom:12,border:`0.5px solid ${C.border}`}}>
+              <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:10}}>
+                <div style={{width:42,height:42,borderRadius:13,background:cat.grad||`linear-gradient(135deg,${cat.color},${cat.color}88)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20}}>{cat.icon}</div>
+                <span style={{color:C.text,fontWeight:700,fontSize:14,flex:1}}>{cat.label}</span>
+                <span style={{color:over?"#ff6b6b":"#00e5a0",fontSize:12,fontWeight:800}}>{fmtS(b.spent)}<span style={{color:C.sub2,fontWeight:400}}> / {fmtS(b.limit)}</span></span>
+              </div>
+              <div style={{height:8,background:darkMode?"rgba(255,255,255,0.08)":"rgba(0,0,0,0.08)",borderRadius:4,overflow:"hidden",marginBottom:10}}>
+                <div style={{height:"100%",width:pct+"%",background:over?"linear-gradient(90deg,#ff6b6b,#ee5a24)":"linear-gradient(90deg,#00e5a0,#00b4d8)",borderRadius:4,transition:"width 0.6s",boxShadow:over?"0 0 10px rgba(255,107,107,0.5)":"0 0 10px rgba(0,229,160,0.4)"}}/>
+              </div>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <span style={{color:C.sub,fontSize:12}}>₹ Limit</span>
+                <input type="number" value={b.limit} onChange={e=>{const v=[...items];v[i]={...v[i],limit:parseFloat(e.target.value)||0};setItems(v)}} style={{flex:1,background:darkMode?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.05)",border:"none",borderRadius:10,padding:"7px 12px",color:C.text,fontSize:13,fontWeight:700}}/>
+              </div>
+            </div>
+          );
+        })}
+        <button onClick={()=>{onSave(items);onClose()}} style={{width:"100%",padding:16,borderRadius:18,border:"none",background:"linear-gradient(135deg,#00e5a0,#00b4d8)",color:"#000",fontWeight:800,fontSize:15,cursor:"pointer",marginTop:8,boxShadow:"0 6px 22px rgba(0,229,160,0.35)"}}>Save Budgets</button>
+      </div>
+    </div>
+  );
+}
+function BankModal({open,onClose,accounts,onSave}){
+  const [items,setItems]=useState(accounts),[addMode,setAddMode]=useState(false),[nA,setNA]=useState({name:"",balance:"",icon:"🏦",color:"#1d4ed8"});
+  useEffect(()=>setItems(accounts),[accounts]);
+  if(!open)return null;
+  return(
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.82)",zIndex:1000,display:"flex",alignItems:"flex-end",backdropFilter:"blur(6px)"}} onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div style={{width:"100%",background:DK.bg2,borderRadius:"28px 28px 0 0",padding:"20px 20px 44px",maxHeight:"88vh",overflowY:"auto"}}>
+        <div style={{width:40,height:4,background:"rgba(255,255,255,0.12)",borderRadius:2,margin:"0 auto 20px"}}/>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+          <div style={{color:"#fff",fontWeight:800,fontSize:18}}>Bank Accounts</div>
+          <button onClick={()=>setAddMode(!addMode)} style={{background:"rgba(0,229,160,0.12)",border:"1px solid rgba(0,229,160,0.2)",borderRadius:12,padding:"8px 16px",color:"#00e5a0",fontWeight:700,fontSize:13,cursor:"pointer"}}>+ Add</button>
+        </div>
+        {addMode&&(
+          <div style={{background:"rgba(255,255,255,0.04)",borderRadius:18,padding:"16px",marginBottom:16,border:"1px dashed rgba(0,229,160,0.25)"}}>
+            <input value={nA.name} onChange={e=>setNA({...nA,name:e.target.value})} placeholder="Account name..." style={{width:"100%",background:"rgba(255,255,255,0.07)",border:"none",borderRadius:12,padding:"12px 14px",color:"#fff",fontSize:14,marginBottom:10}}/>
+            <input type="number" value={nA.balance} onChange={e=>setNA({...nA,balance:e.target.value})} placeholder="Opening balance..." style={{width:"100%",background:"rgba(255,255,255,0.07)",border:"none",borderRadius:12,padding:"12px 14px",color:"#fff",fontSize:14,marginBottom:10}}/>
+            <div style={{display:"flex",gap:6,marginBottom:10,flexWrap:"wrap"}}>
+              {BANK_ICONS.map(ic=><button key={ic} onClick={()=>setNA({...nA,icon:ic})} style={{width:38,height:38,borderRadius:10,border:nA.icon===ic?"2px solid #00e5a0":"1px solid rgba(255,255,255,0.08)",background:nA.icon===ic?"rgba(0,229,160,0.1)":"rgba(255,255,255,0.04)",cursor:"pointer",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center"}}>{ic}</button>)}
+            </div>
+            <div style={{display:"flex",gap:7,marginBottom:14,flexWrap:"wrap"}}>
+              {BANK_COLORS.map(c=><button key={c} onClick={()=>setNA({...nA,color:c})} style={{width:28,height:28,borderRadius:"50%",border:nA.color===c?"3px solid #fff":"2px solid transparent",background:c,cursor:"pointer",boxShadow:nA.color===c?`0 0 10px ${c}`:"none",transition:"all 0.2s"}}/>)}
+            </div>
+            <button onClick={()=>{if(!nA.name.trim())return;setItems(p=>[...p,{id:"acc"+Date.now(),name:nA.name.trim(),balance:parseFloat(nA.balance)||0,icon:nA.icon,color:nA.color}]);setNA({name:"",balance:"",icon:"🏦",color:"#1d4ed8"});setAddMode(false)}} style={{width:"100%",padding:12,borderRadius:14,border:"none",background:"linear-gradient(135deg,#00e5a0,#00b4d8)",color:"#000",fontWeight:800,fontSize:14,cursor:"pointer"}}>Add Account</button>
+          </div>
+        )}
+        {items.length===0&&!addMode&&<div style={{color:"rgba(255,255,255,0.3)",textAlign:"center",padding:32,fontSize:13}}>No accounts yet. Tap "+ Add" to create one.</div>}
+        {items.map((acc,i)=>(
+          <div key={acc.id} style={{background:"rgba(255,255,255,0.04)",borderRadius:18,padding:"14px 16px",marginBottom:12,display:"flex",alignItems:"center",gap:14,border:"0.5px solid rgba(255,255,255,0.07)"}}>
+            <div style={{width:48,height:48,borderRadius:14,background:`linear-gradient(135deg,${acc.color},${acc.color}88)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,boxShadow:`0 4px 14px ${acc.color}45`}}>{acc.icon}</div>
+            <div style={{flex:1}}>
+              <div style={{color:"#fff",fontWeight:700,fontSize:14}}>{acc.name}</div>
+              <input type="number" value={acc.balance} onChange={e=>{const v=[...items];v[i]={...v[i],balance:parseFloat(e.target.value)||0};setItems(v)}} style={{background:"rgba(255,255,255,0.06)",border:"none",borderRadius:8,padding:"5px 10px",color:acc.color,fontSize:14,fontWeight:800,width:130,marginTop:4}}/>
+            </div>
+            <button onClick={()=>setItems(p=>p.filter(a=>a.id!==acc.id))} style={{background:"rgba(255,107,107,0.12)",border:"none",borderRadius:10,width:34,height:34,color:"#ff6b6b",cursor:"pointer",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center"}}>✕</button>
+          </div>
+        ))}
+        <button onClick={()=>{onSave(items);onClose()}} style={{width:"100%",padding:16,borderRadius:18,border:"none",background:"linear-gradient(135deg,#00e5a0,#00b4d8)",color:"#000",fontWeight:800,fontSize:15,cursor:"pointer",marginTop:8,boxShadow:"0 6px 22px rgba(0,229,160,0.35)"}}>Save Accounts</button>
+      </div>
+    </div>
+  );
+}
+function DeletedModal({open,onClose,deleted,allCats,onRestore,onPermanentDelete}){
+  if(!open)return null;
+  return(
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.82)",zIndex:1000,display:"flex",alignItems:"flex-end",backdropFilter:"blur(6px)"}} onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div style={{width:"100%",background:DK.bg2,borderRadius:"28px 28px 0 0",padding:"20px 20px 44px",maxHeight:"80vh",overflowY:"auto"}}>
+        <div style={{width:40,height:4,background:"rgba(255,255,255,0.12)",borderRadius:2,margin:"0 auto 20px"}}/>
+        <div style={{color:"#fff",fontWeight:800,fontSize:18,marginBottom:18}}>Recently Deleted ({deleted.length})</div>
+        {deleted.length===0&&<div style={{color:"rgba(255,255,255,0.3)",textAlign:"center",padding:40}}><div style={{fontSize:44,marginBottom:10}}>🎉</div>Nothing here!</div>}
+        {deleted.map(tx=>{
+          const cat=allCats.find(c=>c.id===tx.category)||{icon:"💰",color:"#888",grad:"linear-gradient(135deg,#888,#555)"};
+          return(
+            <div key={tx.id} style={{background:"rgba(255,255,255,0.04)",borderRadius:18,padding:"12px 14px",marginBottom:10,display:"flex",alignItems:"center",gap:12,border:"0.5px solid rgba(255,255,255,0.07)"}}>
+              <div style={{width:44,height:44,borderRadius:13,background:cat.grad||`linear-gradient(135deg,${cat.color},${cat.color}88)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:22}}>{cat.icon}</div>
+              <div style={{flex:1}}><div style={{color:"#fff",fontWeight:600,fontSize:13}}>{tx.note||cat.label}</div><div style={{color:"rgba(255,255,255,0.35)",fontSize:11,marginTop:2}}>{tx.date}</div></div>
+              <div style={{color:tx.type==="expense"?"#ff6b6b":"#00e5a0",fontWeight:800,fontSize:14}}>{tx.type==="expense"?"-":"+"}{fmt(tx.amount)}</div>
+              <button onClick={()=>onRestore(tx.id)} style={{background:"rgba(0,229,160,0.12)",border:"none",borderRadius:10,padding:"7px 12px",color:"#00e5a0",fontSize:12,cursor:"pointer",fontWeight:700}}>↩</button>
+              <button onClick={()=>onPermanentDelete(tx.id)} style={{background:"rgba(255,107,107,0.12)",border:"none",borderRadius:10,padding:"7px 10px",color:"#ff6b6b",fontSize:12,cursor:"pointer",fontWeight:700}}>✕</button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+// Detect Android WebView environment
+function isAndroidWebView(){
+  const ua=navigator.userAgent||"";
+  return /wv/.test(ua)||/Android/.test(ua)&&/Version\/\d/.test(ua)||typeof window.Android!=="undefined"||typeof window.JSBridge!=="undefined";
+}
+
+function openPDFInWebView(base64Data,filename){
+  // Method 1: Android JS Bridge (if app provides one)
+  if(typeof window.Android!=="undefined"&&typeof window.Android.savePDF==="function"){
+    window.Android.savePDF(base64Data,filename);return true;
+  }
+  // Method 2: JSBridge
+  if(typeof window.JSBridge!=="undefined"&&typeof window.JSBridge.savePDF==="function"){
+    window.JSBridge.savePDF(base64Data,filename);return true;
+  }
+  // Method 3: Open as data URI in new tab/window (works in most WebViews)
+  try{
+    const byteChars=atob(base64Data);
+    const byteArr=new Uint8Array(byteChars.length);
+    for(let i=0;i<byteChars.length;i++)byteArr[i]=byteChars.charCodeAt(i);
+    const blob=new Blob([byteArr],{type:"application/pdf"});
+    const url=URL.createObjectURL(blob);
+    window.open(url,"_blank");
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    return true;
+  }catch(e){}
+  // Method 4: data URI direct (fallback for older WebViews)
+  try{
+    const dataUri="data:application/pdf;base64,"+base64Data;
+    window.open(dataUri,"_blank");
+    return true;
+  }catch(e){}
+  // Method 5: Anchor click trick
+  try{
+    const byteChars=atob(base64Data);
+    const byteArr=new Uint8Array(byteChars.length);
+    for(let i=0;i<byteChars.length;i++)byteArr[i]=byteChars.charCodeAt(i);
+    const blob=new Blob([byteArr],{type:"application/pdf"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;a.download=filename;a.target="_blank";
+    document.body.appendChild(a);a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    return true;
+  }catch(e){}
+  return false;
+}
+
+function exportPDF(transactions,filter,allCats){
+  try{
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+    const W=210,M=16;let y=18;
+    doc.setFillColor(10,15,26);doc.rect(0,0,W,34,"F");
+    doc.setFillColor(0,229,160);doc.rect(0,0,5,34,"F");
+    doc.setTextColor(255,255,255);doc.setFontSize(20);doc.setFont("helvetica","bold");doc.text("SPENDIFI",M+4,15);
+    doc.setFontSize(9);doc.setFont("helvetica","normal");doc.setTextColor(150,220,200);doc.text("Smart Expense Tracker",M+4,23);
+    const now=new Date();doc.setTextColor(160,160,160);doc.setFontSize(8);
+    doc.text(`Generated: ${now.toLocaleDateString("en-IN")} ${now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}`,W-M,14,{align:"right"});
+    const fL={day:"Today",week:"This Week",month:"This Month",year:"This Year",all:"All Time"}[filter]||"Report";
+    doc.text(`Period: ${fL}`,W-M,22,{align:"right"});y=42;
+    const ftx=transactions.filter(tx=>{
+      const d=new Date(tx.date),nw=new Date();
+      if(filter==="day")return tx.date===nw.toISOString().split("T")[0];
+      if(filter==="week"){const w=new Date();w.setDate(w.getDate()-7);return d>=w}
+      if(filter==="month")return d.getMonth()===nw.getMonth()&&d.getFullYear()===nw.getFullYear();
+      if(filter==="year")return d.getFullYear()===nw.getFullYear();
+      return true;
+    }).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    const inc=ftx.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+    const exp=ftx.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);const net=inc-exp;
+    [[inc,[34,197,94],"Total Income"],[exp,[239,68,68],"Total Expense"],[Math.abs(net),net>=0?[34,197,94]:[239,68,68],"Net Balance"]].forEach(([v,col,lbl],i)=>{
+      const x=M+i*60;doc.setFillColor(...col);doc.roundedRect(x,y,56,22,3,3,"F");
+      doc.setTextColor(255,255,255);doc.setFontSize(7);doc.setFont("helvetica","normal");doc.text(lbl,x+4,y+8);
+      doc.setFontSize(10);doc.setFont("helvetica","bold");doc.text("Rs."+fmtS(v).replace("₹",""),x+4,y+18);
+    });
+    y+=30;doc.setTextColor(30,30,30);doc.setFontSize(11);doc.setFont("helvetica","bold");doc.text("Category Summary",M,y);y+=6;
+    doc.setDrawColor(220,220,220);doc.line(M,y,W-M,y);y+=5;
+    const catMap={};ftx.filter(t=>t.type==="expense").forEach(t=>{const cat=allCats.find(c=>c.id===t.category)||{label:"Other"};if(!catMap[cat.label])catMap[cat.label]={total:0,count:0};catMap[cat.label].total+=t.amount;catMap[cat.label].count++});
+    Object.entries(catMap).sort((a,b)=>b[1].total-a[1].total).forEach(([label,{total,count}])=>{
+      if(y>262){doc.addPage();y=20}
+      doc.setFontSize(8);doc.setFont("helvetica","normal");doc.setTextColor(60,60,60);
+      doc.text(label,M,y);doc.text(`${count} txn`,M+58,y);doc.text(`Rs.${total.toFixed(2)}`,W-M,y,{align:"right"});
+      if(exp>0){doc.setFillColor(0,180,130);doc.rect(M+80,y-3,Math.min(48,(total/exp)*48),3,"F")}y+=6;
+    });
+    y+=6;doc.setFontSize(11);doc.setFont("helvetica","bold");doc.setTextColor(30,30,30);doc.text("Transactions",M,y);y+=6;
+    doc.line(M,y,W-M,y);y+=5;
+    const byDate={};ftx.forEach(tx=>{if(!byDate[tx.date])byDate[tx.date]=[];byDate[tx.date].push(tx)});
+    Object.entries(byDate).forEach(([date,txs])=>{
+      if(y>265){doc.addPage();y=20}
+      doc.setFillColor(240,249,246);doc.rect(M,y-3,W-2*M,7,"F");
+      doc.setFontSize(8);doc.setFont("helvetica","bold");doc.setTextColor(0,130,100);
+      const dt=new Date(date+"T12:00:00");
+      const dI=txs.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+      const dE=txs.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+      doc.text(`${dt.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}  +Rs.${dI.toFixed(0)}  -Rs.${dE.toFixed(0)}  Net:Rs.${(dI-dE).toFixed(0)}`,M+1,y+1);y+=8;
+      txs.forEach(tx=>{
+        if(y>272){doc.addPage();y=20}
+        const cat=allCats.find(c=>c.id===tx.category)||{label:"Other"};
+        doc.setFontSize(8);doc.setFont("helvetica","normal");doc.setTextColor(50,50,50);
+        doc.text(`${tx.time}  ${cat.label}`,M+2,y);doc.text(tx.note||"-",M+46,y,{maxWidth:58});doc.text(tx.paymentMethod,M+108,y);
+        doc.setTextColor(tx.type==="income"?34:239,tx.type==="income"?197:68,tx.type==="income"?94:68);
+        doc.text(`${tx.type==="income"?"+":"-"}Rs.${tx.amount.toFixed(2)}`,W-M,y,{align:"right"});
+        doc.setTextColor(220,220,220);doc.line(M,y+1,W-M,y+1);y+=6;
+      });y+=2;
+    });
+    if(!ftx.length){doc.setFontSize(10);doc.setTextColor(150,150,150);doc.text("No transactions for this period.",M,y)}
+    const pages=doc.internal.getNumberOfPages();
+    for(let pg=1;pg<=pages;pg++){doc.setPage(pg);doc.setFontSize(7);doc.setTextColor(150,150,150);doc.text(`SPENDIFI  ·  Page ${pg} of ${pages}`,W/2,292,{align:"center"})}
+
+    const filename=`SPENDIFI_${fL.replace(/ /g,"_")}_${now.toISOString().split("T")[0]}.pdf`;
+
+    // Android WebView: use base64 + multiple fallback methods
+    if(isAndroidWebView()){
+      const base64=doc.output("datauristring").split(",")[1];
+      const opened=openPDFInWebView(base64,filename);
+      if(!opened){
+        // Last resort: show the base64 data URI as a full-page link
+        const dataUri=doc.output("datauristring");
+        const win=document.createElement("a");
+        win.href=dataUri;win.download=filename;win.target="_blank";
+        document.body.appendChild(win);win.click();document.body.removeChild(win);
+      }
+    } else {
+      // Standard browser: normal download
+      doc.save(filename);
+    }
+    return true;
+  }catch(e){console.error(e);alert("PDF error: "+e.message);return false}
+}
+function SH({title,action,onAction,C}){
+  return(
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+      <div style={{color:C.text,fontWeight:800,fontSize:15}}>{title}</div>
+      {action&&<button onClick={onAction} style={{color:"#00e5a0",background:"rgba(0,229,160,0.1)",border:"1px solid rgba(0,229,160,0.15)",borderRadius:10,padding:"5px 14px",cursor:"pointer",fontSize:12,fontWeight:700}}>{action}</button>}
+    </div>
+  );
+}
+function Card({children,style,C,glow}){
+  return(
+    <div style={{background:C.card,borderRadius:22,padding:"18px",border:`0.5px solid ${C.border}`,boxShadow:glow?`0 0 30px ${glow}14,0 4px 24px rgba(0,0,0,0.1)`:"0 4px 20px rgba(0,0,0,0.07)",...style}}>
+      {children}
+    </div>
+  );
+}
+function FilterBar({filter,setFilter,heatmapDay,catFilter,setHeatmapDay,setCatFilter,C}){
+  return(
+    <div style={{display:"flex",gap:7,marginBottom:18,overflowX:"auto",paddingBottom:4}}>
+      {["day","week","month","year","all"].map(f=>{
+        const active=filter===f&&!heatmapDay&&!catFilter;
+        return(
+          <button key={f} onClick={()=>{setFilter(f);setHeatmapDay(null);setCatFilter(null)}}
+            style={{padding:"8px 18px",borderRadius:24,border:active?"none":`0.5px solid ${C.border}`,background:active?"linear-gradient(135deg,#00e5a0,#00b4d8)":"transparent",color:active?"#000":C.sub,fontWeight:active?800:500,fontSize:12,cursor:"pointer",flexShrink:0,whiteSpace:"nowrap",textTransform:"capitalize",boxShadow:active?"0 4px 16px rgba(0,229,160,0.3)":"none",transition:"all 0.2s"}}>
+            {f==="all"?"All Time":f==="day"?"Today":f[0].toUpperCase()+f.slice(1)}
+          </button>
+        );
+      })}
+      {(heatmapDay||catFilter)&&<button onClick={()=>{setHeatmapDay(null);setCatFilter(null)}} style={{padding:"8px 14px",borderRadius:24,border:"1px solid rgba(255,107,107,0.4)",background:"rgba(255,107,107,0.1)",color:"#ff6b6b",fontWeight:700,fontSize:12,cursor:"pointer",flexShrink:0}}>✕ Clear</button>}
+    </div>
+  );
+}
+function App(){
+  const [splash,setSplash]=useState(true);
+  const [showTour,setShowTour]=useState(()=>{
+    // Fresh start: clear all old data if v4 tour not done yet
+    if(!LS.get("spendifi_v4_tour_done",false)){
+      ["spendifi_tx","spendifi_deleted","spendifi_budgets","spendifi_banks","spendifi_cats","spendifi_notes"].forEach(k=>localStorage.removeItem(k));
+    }
+    return !LS.get("spendifi_v4_tour_done",false);
+  });
+  const [pinConfig,setPinConfig]=useState(()=>LS.get("spendifi_pin",{enabled:false,pin:"",securityQ:"",securityA:""}));
+  const [locked,setLocked]=useState(false);
+  const [tab,setTab]=useState("home");
+  const [transactions,setTransactions]=useState(()=>LS.get("spendifi_tx",[]));
+  const [deleted,setDeleted]=useState(()=>LS.get("spendifi_deleted",[]));
+  const [budgets,setBudgets]=useState(()=>LS.get("spendifi_budgets",[]));
+  const [bankAccounts,setBankAccounts]=useState(()=>LS.get("spendifi_banks",[]));
+  const [customCats,setCustomCats]=useState(()=>LS.get("spendifi_cats",[]));
+  const [notes,setNotes]=useState(()=>LS.get("spendifi_notes",[]));
+  const [addOpen,setAddOpen]=useState(false);
+  const [editTx,setEditTx]=useState(null);
+  const [budgetOpen,setBudgetOpen]=useState(false);
+  const [bankOpen,setBankOpen]=useState(false);
+  const [deletedOpen,setDeletedOpen]=useState(false);
+  const [changePinOpen,setChangePinOpen]=useState(false);
+  const [filter,setFilter]=useState("month");
+  const [darkMode,setDarkMode]=useState(()=>LS.get("spendifi_dark",true));
+  const [noteInput,setNoteInput]=useState("");
+  const [toasts,setToasts]=useState([]);
+  const [heatmapDay,setHeatmapDay]=useState(null);
+  const [catFilter,setCatFilter]=useState(null);
+
+  useEffect(()=>LS.set("spendifi_tx",transactions),[transactions]);
+  useEffect(()=>LS.set("spendifi_deleted",deleted),[deleted]);
+  useEffect(()=>LS.set("spendifi_budgets",budgets),[budgets]);
+  useEffect(()=>LS.set("spendifi_banks",bankAccounts),[bankAccounts]);
+  useEffect(()=>LS.set("spendifi_cats",customCats),[customCats]);
+  useEffect(()=>LS.set("spendifi_notes",notes),[notes]);
+  useEffect(()=>LS.set("spendifi_dark",darkMode),[darkMode]);
+  useEffect(()=>LS.set("spendifi_pin",pinConfig),[pinConfig]);
+
+  const showToast=useCallback((msg,type="success")=>{const id=Date.now();setToasts(t=>[...t,{id,msg,type}]);setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),2700);},[]);
+  const allCats=useMemo(()=>[...ALL_CATS,...customCats],[customCats]);
+  const C=darkMode?DK:LT;
+  const now=new Date();const tM=now.getMonth(),tY=now.getFullYear();
+
+  const filteredTx=useMemo(()=>{
+    let txs=transactions;
+    if(heatmapDay)txs=transactions.filter(t=>t.date===heatmapDay);
+    else txs=transactions.filter(tx=>{
+      const d=new Date(tx.date);
+      if(filter==="day")return tx.date===todayStr();
+      if(filter==="week"){const w=new Date();w.setDate(w.getDate()-7);return d>=w}
+      if(filter==="month")return d.getMonth()===tM&&d.getFullYear()===tY;
+      if(filter==="year")return d.getFullYear()===tY;
+      return true;
+    });
+    if(catFilter)txs=txs.filter(t=>t.category===catFilter);
+    return txs.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  },[transactions,filter,heatmapDay,catFilter]);
+
+  const totalInc=useMemo(()=>transactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0),[transactions]);
+  const totalExp=useMemo(()=>transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0),[transactions]);
+  const mInc=useMemo(()=>transactions.filter(t=>t.type==="income"&&new Date(t.date).getMonth()===tM).reduce((s,t)=>s+t.amount,0),[transactions,tM]);
+  const mExp=useMemo(()=>transactions.filter(t=>t.type==="expense"&&new Date(t.date).getMonth()===tM).reduce((s,t)=>s+t.amount,0),[transactions,tM]);
+  const balance=totalInc-totalExp;
+
+  const sparkData=useMemo(()=>Array.from({length:7},(_,i)=>{
+    const d=new Date();d.setDate(d.getDate()-(6-i));
+    return transactions.filter(t=>t.type==="expense"&&t.date===d.toISOString().split("T")[0]).reduce((s,t)=>s+t.amount,0);
+  }),[transactions]);
+
+  const expCats=useMemo(()=>allCats.filter(c=>c.type==="expense").map(c=>({...c,value:filteredTx.filter(t=>t.type==="expense"&&t.category===c.id).reduce((s,t)=>s+t.amount,0),count:filteredTx.filter(t=>t.type==="expense"&&t.category===c.id).length})).filter(c=>c.value>0),[filteredTx,allCats]);
+  const barData=useMemo(()=>Array.from({length:6},(_,i)=>{const m=new Date();m.setMonth(m.getMonth()-(5-i));const mo=m.getMonth(),yr=m.getFullYear();return{label:MONTHS[mo],value:transactions.filter(t=>t.type==="expense"&&new Date(t.date).getMonth()===mo&&new Date(t.date).getFullYear()===yr).reduce((s,t)=>s+t.amount,0),active:mo===tM}}),[transactions,tM]);
+  const budgetsWS=useMemo(()=>budgets.map(b=>({...b,spent:transactions.filter(t=>t.type==="expense"&&t.category===b.catId&&new Date(t.date).getMonth()===tM).reduce((s,t)=>s+t.amount,0)})),[budgets,transactions,tM]);
+
+  const handleSave=useCallback(tx=>{setTransactions(p=>editTx?p.map(t=>t.id===tx.id?tx:t):[tx,...p]);setEditTx(null);showToast(editTx?"Updated ✓":"Saved ✓")},[editTx,showToast]);
+  const handleDel=useCallback(id=>{const tx=transactions.find(t=>t.id===id);if(tx){setDeleted(d=>[tx,...d]);setTransactions(p=>p.filter(t=>t.id!==id));showToast("Moved to trash")}},[transactions,showToast]);
+  const {g,e}=greeting();
+
+  if(splash)return <SplashScreen onDone={()=>{setSplash(false);if(!showTour&&pinConfig.enabled&&pinConfig.pin)setLocked(true)}}/>;
+  if(showTour)return <TourGuide onDone={()=>{LS.set("spendifi_v4_tour_done",true);setShowTour(false);if(pinConfig.enabled&&pinConfig.pin)setLocked(true)}}/>;
+  if(locked)return <PinLock pin={pinConfig.pin} securityQ={pinConfig.securityQ} securityA={pinConfig.securityA} mode="lock" onUnlock={()=>setLocked(false)} onSetPin={(p,q,a)=>{setPinConfig({enabled:true,pin:p,securityQ:q,securityA:a});setLocked(false)}}/>;
+
+  return(
+    <div style={{background:C.bg,minHeight:"100vh",maxWidth:430,margin:"0 auto",position:"relative"}}>
+      <style>{`*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}::-webkit-scrollbar{width:0;height:0}@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-14px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}button:active{transform:scale(0.94)!important}input,select,textarea{outline:none;font-family:inherit}input[type="date"]::-webkit-calendar-picker-indicator,input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:0.4}`}</style>
+      {toasts.slice(-1).map(t=><Toast key={t.id} msg={t.msg} type={t.type} onDone={()=>setToasts(p=>p.filter(x=>x.id!==t.id))}/>)}
+
+      {tab==="home"&&(
+        <div style={{paddingBottom:110}}>
+          <div style={{padding:"56px 20px 0",background:darkMode?"linear-gradient(180deg,#060d1a,#0a0f1a)":"linear-gradient(180deg,#ddf4f0,#f0f4f8)"}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+              <div style={{display:"flex",alignItems:"center",gap:12}}>
+                <div style={{width:44,height:44,borderRadius:14,overflow:"hidden",border:"1.5px solid rgba(0,229,160,0.3)",boxShadow:"0 4px 16px rgba(0,229,160,0.2)"}}>
+                  <img src={window.LOGO_B64} alt="SPENDIFI" style={{width:"100%",height:"100%",objectFit:"cover"}}/>
+                </div>
+                <div>
+                  <div style={{color:C.text,fontWeight:900,fontSize:20,letterSpacing:"-0.5px"}}>SPEND<span style={{color:"#00e5a0"}}>IFI</span></div>
+                  <div style={{color:C.sub,fontSize:11}}>{e} {g}</div>
+                </div>
+              </div>
+              <div style={{display:"flex",gap:8}}>
+                <button onClick={()=>setDarkMode(!darkMode)} style={{width:38,height:38,borderRadius:12,background:C.card,border:`0.5px solid ${C.border}`,cursor:"pointer",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 2px 8px rgba(0,0,0,0.15)"}}>{darkMode?"☀️":"🌙"}</button>
+                <button onClick={()=>setDeletedOpen(true)} style={{width:38,height:38,borderRadius:12,background:C.card,border:`0.5px solid ${C.border}`,cursor:"pointer",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center",position:"relative",boxShadow:"0 2px 8px rgba(0,0,0,0.15)"}}>
+                  🗑️{deleted.length>0&&<span style={{position:"absolute",top:-5,right:-5,width:18,height:18,borderRadius:"50%",background:"#ff6b6b",color:"#fff",fontSize:9,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,border:"2px solid "+C.bg}}>{deleted.length}</span>}
+                </button>
+              </div>
+            </div>
+            <div style={{background:"linear-gradient(145deg,#0a1628,#0c1f40)",borderRadius:28,padding:"22px 24px",marginTop:20,marginBottom:8,border:"1px solid rgba(0,229,160,0.12)",boxShadow:"0 20px 60px rgba(0,0,0,0.45),inset 0 1px 0 rgba(255,255,255,0.05)"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
+                <div style={{color:"rgba(255,255,255,0.35)",fontSize:10,fontWeight:700,letterSpacing:2}}>TOTAL BALANCE</div>
+                <div style={{background:"rgba(0,229,160,0.12)",borderRadius:8,padding:"3px 8px",border:"1px solid rgba(0,229,160,0.18)"}}><span style={{color:"#00e5a0",fontSize:9,fontWeight:800}}>● LIVE</span></div>
+              </div>
+              <div style={{color:"#fff",fontSize:36,fontWeight:900,letterSpacing:"-1.5px",margin:"6px 0 18px"}}>{fmt(balance)}</div>
+              <div style={{display:"flex"}}>
+                <div style={{flex:1,borderRight:"1px solid rgba(255,255,255,0.07)",paddingRight:16}}>
+                  <div style={{color:"rgba(255,255,255,0.3)",fontSize:9,marginBottom:3}}>↑ Income</div>
+                  <div style={{color:"#00e5a0",fontWeight:800,fontSize:16}}>{fmtS(totalInc)}</div>
+                </div>
+                <div style={{flex:1,paddingLeft:16}}>
+                  <div style={{color:"rgba(255,255,255,0.3)",fontSize:9,marginBottom:3}}>↓ Expense</div>
+                  <div style={{color:"#ff6b6b",fontWeight:800,fontSize:16}}>{fmtS(totalExp)}</div>
+                </div>
+              </div>
+              <div style={{marginTop:16,paddingTop:14,borderTop:"1px solid rgba(255,255,255,0.06)",display:"flex",alignItems:"center",gap:10}}>
+                <MiniSparkline data={sparkData} color="#00e5a0" width={110} height={30}/>
+                <div style={{color:"rgba(255,255,255,0.3)",fontSize:9}}>7-day trend</div>
+              </div>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,padding:"8px 0 20px"}}>
+              {[{label:"Month Income",val:mInc,color:"#00e5a0",icon:"📈",grad:"linear-gradient(135deg,rgba(0,229,160,0.14),rgba(0,229,160,0.05))"},{label:"Month Expense",val:mExp,color:"#ff6b6b",icon:"📉",grad:"linear-gradient(135deg,rgba(255,107,107,0.14),rgba(255,107,107,0.05))"}].map(s=>(
+                <div key={s.label} style={{background:s.grad,borderRadius:20,padding:"16px",border:`1px solid ${s.color}22`,boxShadow:`0 4px 20px ${s.color}0f`}}>
+                  <div style={{fontSize:22,marginBottom:6}}>{s.icon}</div>
+                  <div style={{color:C.sub,fontSize:10,marginBottom:4,fontWeight:600}}>{s.label}</div>
+                  <div style={{color:s.color,fontWeight:900,fontSize:20}}>{fmtS(s.val)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{padding:"0 20px"}}>
+            <div style={{marginBottom:20}}><SH title="💡 Smart Insights" C={C}/>{transactions.length>0?<SmartInsights transactions={transactions} darkMode={darkMode} allCats={allCats}/>:<Card C={C} style={{textAlign:"center",padding:"28px 20px"}}><div style={{fontSize:44,marginBottom:10}}>💸</div><div style={{color:C.text,fontWeight:700,fontSize:16,marginBottom:6}}>Start Tracking</div><div style={{color:C.sub,fontSize:13}}>Tap + to add your first transaction</div></Card>}</div>
+            <div style={{marginBottom:20}}>
+              <SH title="🏦 Accounts" action="Manage" onAction={()=>setBankOpen(true)} C={C}/>
+              <div style={{display:"flex",gap:10,overflowX:"auto",paddingBottom:4}}>
+                {bankAccounts.map(acc=>(
+                  <div key={acc.id} style={{background:darkMode?`linear-gradient(145deg,${acc.color}1e,${acc.color}08)`:C.card,border:`1px solid ${acc.color}2e`,borderRadius:20,padding:"14px 18px",minWidth:150,flexShrink:0,boxShadow:`0 4px 20px ${acc.color}14`}}>
+                    <div style={{width:42,height:42,borderRadius:13,background:`linear-gradient(135deg,${acc.color},${acc.color}88)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,marginBottom:10,boxShadow:`0 4px 12px ${acc.color}45`}}>{acc.icon}</div>
+                    <div style={{color:C.sub,fontSize:10,marginBottom:2,fontWeight:600}}>{acc.name}</div>
+                    <div style={{color:acc.color,fontSize:17,fontWeight:900}}>{fmtS(acc.balance)}</div>
+                  </div>
+                ))}
+                <button onClick={()=>setBankOpen(true)} style={{background:"transparent",border:`1.5px dashed ${C.border}`,borderRadius:20,padding:"14px 18px",minWidth:bankAccounts.length===0?200:130,flexShrink:0,cursor:"pointer",color:"#00e5a0",display:"flex",flexDirection:bankAccounts.length===0?"row":"column",alignItems:"center",justifyContent:"center",gap:8}}>
+                  <span style={{fontSize:22}}>＋</span><span style={{fontSize:12,fontWeight:700}}>{bankAccounts.length===0?"Add your first account":"Add"}</span>
+                </button>
+              </div>
+            </div>
+            <div style={{marginBottom:20}}>
+              <SH title="🎯 Budgets" action="Manage" onAction={()=>setBudgetOpen(true)} C={C}/>
+              {budgetsWS.length===0&&<div style={{color:C.sub2,fontSize:13,textAlign:"center",padding:14}}>No budgets set</div>}
+              {budgetsWS.map(b=>{const cat=allCats.find(c=>c.id===b.catId)||{icon:"📦",label:b.catId,color:"#888"};const pct=Math.min(100,(b.spent/b.limit)*100);const over=pct>80;return(
+                <div key={b.catId} style={{marginBottom:12,background:C.card,borderRadius:18,padding:"12px 14px",border:`0.5px solid ${C.border}`,boxShadow:over?"0 0 16px rgba(255,107,107,0.1)":darkMode?"0 2px 12px rgba(0,0,0,0.2)":"0 2px 8px rgba(0,0,0,0.05)"}}>
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}}>
+                    <div style={{display:"flex",alignItems:"center",gap:8}}><span style={{fontSize:18}}>{cat.icon}</span><span style={{color:C.text,fontSize:13,fontWeight:700}}>{cat.label}</span></div>
+                    <span style={{color:over?"#ff6b6b":"#00e5a0",fontSize:12,fontWeight:800}}>{fmt(b.spent)} <span style={{color:C.sub2,fontWeight:400}}>/ {fmt(b.limit)}</span></span>
+                  </div>
+                  <div style={{height:7,background:darkMode?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.07)",borderRadius:4,overflow:"hidden"}}>
+                    <div style={{height:"100%",width:pct+"%",background:over?"linear-gradient(90deg,#ff6b6b,#ee5a24)":"linear-gradient(90deg,#00e5a0,#00b4d8)",borderRadius:4,transition:"width 0.6s"}}/>
+                  </div>
+                </div>
+              );})}
+            </div>
+            <div style={{paddingBottom:8}}>
+              <SH title="📋 All Transactions" action="Export PDF" onAction={()=>{const ok=exportPDF(transactions,"all",allCats);if(ok)showToast("PDF exported ✓")}} C={C}/>
+              {transactions.length===0?(
+                <Card C={C} style={{textAlign:"center",padding:"32px 20px"}}>
+                  <div style={{fontSize:48,marginBottom:12}}>📭</div>
+                  <div style={{color:C.text,fontWeight:700,fontSize:16,marginBottom:6}}>No transactions yet</div>
+                  <div style={{color:C.sub,fontSize:13}}>Tap + below to add your first one</div>
+                </Card>
+              ):(()=>{
+                const sorted=[...transactions].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+                const byDate={};
+                sorted.forEach(tx=>{if(!byDate[tx.date])byDate[tx.date]=[];byDate[tx.date].push(tx)});
+                return Object.entries(byDate).map(([date,txs])=>{
+                  const dInc=txs.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+                  const dExp=txs.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+                  const dNet=dInc-dExp;
+                  const dt=new Date(date+"T12:00:00");
+                  const isToday=date===todayStr();
+                  const isYesterday=date===new Date(Date.now()-86400000).toISOString().split("T")[0];
+                  const label=isToday?"Today":isYesterday?"Yesterday":dt.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short",year:"numeric"});
+                  return(
+                    <div key={date} style={{marginBottom:14}}>
+                      {/* Date header */}
+                      <div style={{background:isToday
+                        ?"linear-gradient(135deg,rgba(0,229,160,0.12),rgba(0,180,216,0.06))"
+                        :darkMode?"rgba(255,255,255,0.03)":"rgba(0,0,0,0.03)",
+                        borderRadius:16,padding:"10px 16px",marginBottom:8,
+                        border:`0.5px solid ${isToday?"rgba(0,229,160,0.25)":C.border}`,
+                        boxShadow:isToday?"0 0 20px rgba(0,229,160,0.08)":"none"}}>
+                        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+                          <div>
+                            <div style={{color:isToday?"#00e5a0":C.text,fontWeight:800,fontSize:14}}>{label}</div>
+                            <div style={{color:C.sub2,fontSize:10,marginTop:3}}>
+                              {dt.toLocaleDateString("en-IN",{weekday:"long"})} · {txs.length} transaction{txs.length!==1?"s":""}
+                            </div>
+                          </div>
+                          <div style={{textAlign:"right"}}>
+                            <div style={{display:"flex",gap:10,justifyContent:"flex-end",marginBottom:3}}>
+                              {dInc>0&&<span style={{color:"#00e5a0",fontSize:12,fontWeight:800}}>↑ {fmtS(dInc)}</span>}
+                              {dExp>0&&<span style={{color:"#ff6b6b",fontSize:12,fontWeight:800}}>↓ {fmtS(dExp)}</span>}
+                            </div>
+                            <div style={{display:"flex",justifyContent:"flex-end"}}>
+                              <span style={{color:dNet>=0?"#00e5a0":"#ff6b6b",fontSize:10,fontWeight:700,
+                                background:dNet>=0?"rgba(0,229,160,0.1)":"rgba(255,107,107,0.1)",
+                                padding:"2px 8px",borderRadius:8}}>
+                                {dNet>=0?"▲":"▼"} Net {fmtS(Math.abs(dNet))}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      {/* Transactions for this date */}
+                      <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                        {txs.map(tx=><TxCard key={tx.id} tx={tx} allCats={allCats} darkMode={darkMode} onDelete={()=>handleDel(tx.id)} onEdit={()=>{setEditTx(tx);setAddOpen(true)}}/>)}
+                      </div>
+                    </div>
+                  );
+                });
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab==="transactions"&&(
+        <div style={{padding:"56px 20px 110px"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+            <div style={{color:C.text,fontWeight:900,fontSize:24}}>Transactions</div>
+            <button onClick={()=>{const ok=exportPDF(transactions,filter,allCats);if(ok)showToast("PDF exported ✓")}} style={{background:"rgba(0,229,160,0.1)",border:"1px solid rgba(0,229,160,0.2)",borderRadius:14,padding:"9px 14px",color:"#00e5a0",fontSize:12,fontWeight:700,cursor:"pointer"}}>📄 Export</button>
+          </div>
+          <FilterBar filter={filter} setFilter={setFilter} heatmapDay={heatmapDay} catFilter={catFilter} setHeatmapDay={setHeatmapDay} setCatFilter={setCatFilter} C={C}/>
+          {(heatmapDay||catFilter)&&<div style={{background:"rgba(0,229,160,0.08)",border:"1px solid rgba(0,229,160,0.2)",borderRadius:14,padding:"9px 14px",marginBottom:14,fontSize:12,color:"#00e5a0",fontWeight:700,display:"flex",alignItems:"center",gap:8}}>🔍 {heatmapDay?`Day: ${heatmapDay}`:catFilter?`Category: ${allCats.find(c=>c.id===catFilter)?.label||catFilter}`:""}</div>}
+          <Card C={C} style={{marginBottom:16,padding:"16px 18px"}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <div style={{textAlign:"center"}}><div style={{color:C.sub,fontSize:9,marginBottom:3,fontWeight:700}}>INCOME</div><div style={{color:"#00e5a0",fontWeight:800,fontSize:17}}>{fmtS(filteredTx.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0))}</div></div>
+              <div style={{textAlign:"center"}}><div style={{color:C.sub,fontSize:9,marginBottom:3,fontWeight:700}}>NET</div><div style={{color:C.text,fontWeight:800,fontSize:17}}>{fmtS(filteredTx.reduce((s,t)=>s+(t.type==="income"?t.amount:-t.amount),0))}</div></div>
+              <div style={{textAlign:"center"}}><div style={{color:C.sub,fontSize:9,marginBottom:3,fontWeight:700}}>EXPENSE</div><div style={{color:"#ff6b6b",fontWeight:800,fontSize:17}}>{fmtS(filteredTx.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0))}</div></div>
+            </div>
+          </Card>
+          {(()=>{
+            const byDate={};filteredTx.forEach(tx=>{if(!byDate[tx.date])byDate[tx.date]=[];byDate[tx.date].push(tx)});
+            const entries=Object.entries(byDate);
+            if(!entries.length)return(<div style={{textAlign:"center",padding:"56px 20px"}}><div style={{fontSize:52,marginBottom:14}}>📭</div><div style={{color:C.text,fontWeight:700,fontSize:17,marginBottom:8}}>No transactions</div><div style={{color:C.sub,fontSize:13}}>Try a different period or add one</div></div>);
+            return entries.map(([date,txs])=>{
+              const dI=txs.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+              const dE=txs.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+              const dN=dI-dE;const isToday=date===todayStr();
+              return(
+                <div key={date} style={{marginBottom:18}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",background:isToday?"linear-gradient(135deg,rgba(0,229,160,0.1),rgba(0,180,216,0.05))":C.card,borderRadius:16,padding:"10px 14px",marginBottom:8,border:`0.5px solid ${isToday?"rgba(0,229,160,0.25)":C.border}`,boxShadow:isToday?"0 0 20px rgba(0,229,160,0.1)":darkMode?"0 2px 8px rgba(0,0,0,0.15)":"0 2px 6px rgba(0,0,0,0.05)"}}>
+                    <div><div style={{color:C.text,fontSize:13,fontWeight:800}}>{isToday?"Today · ":""}{new Date(date+"T12:00:00").toLocaleDateString("en-IN",{weekday:"short",month:"short",day:"numeric"})}</div><div style={{color:C.sub,fontSize:10,marginTop:2}}>{txs.length} transaction{txs.length!==1?"s":""}</div></div>
+                    <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                      {dI>0&&<span style={{color:"#00e5a0",fontSize:11,fontWeight:800}}>↑{fmtS(dI)}</span>}
+                      {dE>0&&<span style={{color:"#ff6b6b",fontSize:11,fontWeight:800}}>↓{fmtS(dE)}</span>}
+                      <span style={{color:dN>=0?"#00e5a0":"#ff6b6b",fontSize:10,fontWeight:700,background:dN>=0?"rgba(0,229,160,0.1)":"rgba(255,107,107,0.1)",padding:"2px 7px",borderRadius:8}}>{dN>=0?"▲":"▼"}{fmtS(Math.abs(dN))}</span>
+                    </div>
+                  </div>
+                  <div style={{display:"flex",flexDirection:"column",gap:8}}>{txs.map(tx=><TxCard key={tx.id} tx={tx} allCats={allCats} darkMode={darkMode} onDelete={()=>handleDel(tx.id)} onEdit={()=>{setEditTx(tx);setAddOpen(true)}}/>)}</div>
+                </div>
+              );
+            });
+          })()}
+        </div>
+      )}
+
+      {tab==="charts"&&(
+        <div style={{padding:"56px 20px 110px"}}>
+          <div style={{color:C.text,fontWeight:900,fontSize:24,marginBottom:18}}>Analytics</div>
+          <FilterBar filter={filter} setFilter={setFilter} heatmapDay={heatmapDay} catFilter={catFilter} setHeatmapDay={setHeatmapDay} setCatFilter={setCatFilter} C={C}/>
+          <Card C={C} style={{marginBottom:16}} glow={expCats[0]?.color}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+              <div style={{color:C.text,fontWeight:800,fontSize:15}}>Spending by Category</div>
+              {catFilter&&<button onClick={()=>setCatFilter(null)} style={{color:"#ff6b6b",background:"rgba(255,107,107,0.1)",border:"none",borderRadius:10,padding:"4px 10px",cursor:"pointer",fontSize:11,fontWeight:700}}>✕ Clear</button>}
+            </div>
+            <div style={{display:"flex",alignItems:"center",gap:14,flexWrap:"wrap"}}>
+              <DonutChart data={expCats} size={158} darkMode={darkMode} onSliceClick={id=>{setCatFilter(id===catFilter?null:id);setTab("transactions")}}/>
+              <div style={{flex:1,minWidth:110,maxHeight:190,overflowY:"auto"}}>
+                <div style={{color:C.sub2,fontSize:9,marginBottom:8,fontWeight:600}}>Tap slice to filter transactions</div>
+                {expCats.map(c=>{const tot=expCats.reduce((s,x)=>s+x.value,0);return(
+                  <div key={c.id} onClick={()=>{setCatFilter(c.id===catFilter?null:c.id);setTab("transactions")}}
+                    style={{display:"flex",alignItems:"center",gap:8,marginBottom:9,cursor:"pointer",padding:"4px 7px",borderRadius:10,background:catFilter===c.id?`${c.color}15`:"transparent",transition:"all 0.2s"}}>
+                    <div style={{width:8,height:8,borderRadius:"50%",background:c.color,flexShrink:0,boxShadow:`0 0 6px ${c.color}`}}/>
+                    <span style={{fontSize:14,flexShrink:0}}>{c.icon}</span>
+                    <div style={{flex:1,minWidth:0}}><div style={{color:C.text,fontSize:11,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{c.label}</div><div style={{color:C.sub2,fontSize:9}}>{((c.value/tot)*100).toFixed(1)}%</div></div>
+                    <div style={{color:c.color,fontSize:11,fontWeight:800,flexShrink:0}}>{fmtS(c.value)}</div>
+                  </div>
+                );})}
+              </div>
+            </div>
+          </Card>
+          <Card C={C} style={{marginBottom:16}}>
+            <div style={{color:C.text,fontWeight:800,fontSize:15,marginBottom:16}}>Monthly Expenses</div>
+            <BarChart data={barData} height={100} darkMode={darkMode}/>
+            <div style={{display:"flex",justifyContent:"space-between",marginTop:10}}><span style={{color:C.sub,fontSize:11}}>Last 6 months</span><span style={{color:"#00e5a0",fontSize:11,fontWeight:800}}>This month: {fmtS(mExp)}</span></div>
+          </Card>
+          <Card C={C} style={{marginBottom:16}}><Heatmap transactions={transactions} darkMode={darkMode} onDayClick={d=>{setHeatmapDay(d);setTab("transactions")}}/></Card>
+          <Card C={C}>
+            <div style={{color:C.text,fontWeight:800,fontSize:15,marginBottom:14}}>Income vs Expense</div>
+            {Array.from({length:4},(_,i)=>{
+              const m=new Date();m.setMonth(m.getMonth()-(3-i));const mo=m.getMonth(),yr=m.getFullYear();
+              const inc=transactions.filter(t=>t.type==="income"&&new Date(t.date).getMonth()===mo&&new Date(t.date).getFullYear()===yr).reduce((s,t)=>s+t.amount,0);
+              const exp=transactions.filter(t=>t.type==="expense"&&new Date(t.date).getMonth()===mo&&new Date(t.date).getFullYear()===yr).reduce((s,t)=>s+t.amount,0);
+              const max=Math.max(inc,exp,1);const active=mo===tM;
+              return(
+                <div key={i} style={{marginBottom:14,opacity:active?1:0.6}}>
+                  <div style={{color:active?"#00e5a0":C.sub,fontSize:11,marginBottom:5,fontWeight:active?700:400}}>{MONTHS[mo]} {yr}{active?" (current)":""}</div>
+                  <div style={{display:"flex",gap:4,alignItems:"center",marginBottom:4}}><div style={{color:"#00e5a0",fontSize:10,width:12}}>↑</div><div style={{flex:1,height:10,background:C.card2,borderRadius:5,overflow:"hidden"}}><div style={{height:"100%",width:`${(inc/max)*100}%`,background:"linear-gradient(90deg,#00e5a0,#00b4d8)",borderRadius:5}}/></div><span style={{color:"#00e5a0",fontSize:10,fontWeight:700,width:40,textAlign:"right"}}>{fmtS(inc)}</span></div>
+                  <div style={{display:"flex",gap:4,alignItems:"center"}}><div style={{color:"#ff6b6b",fontSize:10,width:12}}>↓</div><div style={{flex:1,height:10,background:C.card2,borderRadius:5,overflow:"hidden"}}><div style={{height:"100%",width:`${(exp/max)*100}%`,background:"linear-gradient(90deg,#ff6b6b,#ee5a24)",borderRadius:5}}/></div><span style={{color:"#ff6b6b",fontSize:10,fontWeight:700,width:40,textAlign:"right"}}>{fmtS(exp)}</span></div>
+                </div>
+              );
+            })}
+          </Card>
+        </div>
+      )}
+
+      {tab==="more"&&(
+        <div style={{padding:"56px 20px 110px"}}>
+          <div style={{color:C.text,fontWeight:900,fontSize:24,marginBottom:20}}>More</div>
+          <Card C={C} style={{marginBottom:16}}>
+            <SH title="📝 Notes & To-Do" C={C}/>
+            <div style={{display:"flex",gap:8,marginBottom:12}}>
+              <input value={noteInput} onChange={e=>setNoteInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&noteInput.trim()){setNotes(n=>[...n,{id:"n"+Date.now(),text:noteInput.trim(),done:false}]);setNoteInput("")}}} placeholder="Add a note or task..." style={{flex:1,background:darkMode?"rgba(255,255,255,0.06)":"rgba(0,0,0,0.05)",border:`0.5px solid ${C.border}`,borderRadius:12,padding:"10px 14px",color:C.text,fontSize:13}}/>
+              <button onClick={()=>{if(noteInput.trim()){setNotes(n=>[...n,{id:"n"+Date.now(),text:noteInput.trim(),done:false}]);setNoteInput("")}}} style={{background:"linear-gradient(135deg,#00e5a0,#00b4d8)",border:"none",borderRadius:12,padding:"10px 16px",color:"#000",fontWeight:800,fontSize:13,cursor:"pointer"}}>Add</button>
+            </div>
+            {notes.length===0&&<div style={{color:C.sub2,fontSize:13,textAlign:"center",padding:12}}>No notes yet</div>}
+            {notes.map(n=>(
+              <div key={n.id} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderBottom:`0.5px solid ${C.border}`}}>
+                <button onClick={()=>setNotes(p=>p.map(x=>x.id===n.id?{...x,done:!x.done}:x))} style={{width:22,height:22,borderRadius:"50%",border:`2px solid ${n.done?"#00e5a0":C.border}`,background:n.done?"#00e5a0":"transparent",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",color:"#000",fontSize:12,flexShrink:0}}>{n.done?"✓":""}</button>
+                <span style={{color:n.done?C.sub2:C.text,fontSize:13,flex:1,textDecoration:n.done?"line-through":"none"}}>{n.text}</span>
+                <button onClick={()=>setNotes(p=>p.filter(x=>x.id!==n.id))} style={{background:"none",border:"none",color:"#ff6b6b",cursor:"pointer",fontSize:15,padding:0}}>✕</button>
+              </div>
+            ))}
+          </Card>
+          <Card C={C} style={{marginBottom:16}}>
+            <SH title="⚙️ Settings" C={C}/>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"13px 0",borderBottom:`0.5px solid ${C.border}`}}>
+              <div><div style={{color:C.text,fontSize:13,fontWeight:700}}>Theme</div><div style={{color:C.sub,fontSize:11,marginTop:2}}>{darkMode?"Dark mode":"Light mode"}</div></div>
+              <button onClick={()=>setDarkMode(!darkMode)} style={{width:50,height:28,borderRadius:14,background:darkMode?"linear-gradient(90deg,#00e5a0,#00b4d8)":"rgba(0,0,0,0.1)",border:"none",cursor:"pointer",position:"relative",transition:"background 0.3s"}}>
+                <div style={{position:"absolute",top:3,left:darkMode?25:3,width:22,height:22,borderRadius:"50%",background:"#fff",transition:"left 0.25s",boxShadow:"0 2px 6px rgba(0,0,0,0.3)"}}/>
+              </button>
+            </div>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"13px 0",borderBottom:`0.5px solid ${C.border}`}}>
+              <div><div style={{color:C.text,fontSize:13,fontWeight:700}}>PIN Lock</div><div style={{color:C.sub,fontSize:11,marginTop:2}}>{pinConfig.enabled?"Enabled":"Disabled"}</div></div>
+              <button onClick={()=>{if(pinConfig.enabled)setPinConfig({enabled:false,pin:"",securityQ:"",securityA:""});else{setLocked(true);setPinConfig({enabled:true,pin:"",securityQ:"",securityA:""})}}} style={{width:50,height:28,borderRadius:14,background:pinConfig.enabled?"linear-gradient(90deg,#00e5a0,#00b4d8)":darkMode?"rgba(255,255,255,0.1)":"rgba(0,0,0,0.1)",border:"none",cursor:"pointer",position:"relative",transition:"background 0.3s"}}>
+                <div style={{position:"absolute",top:3,left:pinConfig.enabled?25:3,width:22,height:22,borderRadius:"50%",background:"#fff",transition:"left 0.25s",boxShadow:"0 2px 6px rgba(0,0,0,0.3)"}}/>
+              </button>
+            </div>
+            {pinConfig.enabled&&pinConfig.pin&&<div style={{padding:"13px 0",borderBottom:`0.5px solid ${C.border}`}}><div style={{color:C.text,fontSize:13,fontWeight:700,marginBottom:3}}>Change PIN</div><div style={{color:C.sub,fontSize:11,marginBottom:10}}>Update your 4-digit PIN and security question</div><button onClick={()=>setChangePinOpen(true)} style={{background:"rgba(0,229,160,0.1)",border:"1px solid rgba(0,229,160,0.2)",borderRadius:12,padding:"9px 18px",color:"#00e5a0",fontWeight:700,fontSize:13,cursor:"pointer"}}>Change PIN →</button></div>}
+            <div style={{padding:"13px 0",borderBottom:`0.5px solid ${C.border}`}}><div style={{color:C.text,fontSize:13,fontWeight:700,marginBottom:3}}>Bank Accounts</div><div style={{color:C.sub,fontSize:11,marginBottom:10}}>{bankAccounts.length} account{bankAccounts.length!==1?"s":""} configured</div><button onClick={()=>setBankOpen(true)} style={{background:"rgba(0,229,160,0.1)",border:"1px solid rgba(0,229,160,0.2)",borderRadius:12,padding:"9px 18px",color:"#00e5a0",fontWeight:700,fontSize:13,cursor:"pointer"}}>Manage →</button></div>
+            <div style={{padding:"13px 0",borderBottom:`0.5px solid ${C.border}`}}>
+              <div style={{color:C.text,fontSize:13,fontWeight:700,marginBottom:10}}>Export Report</div>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{[["day","Daily"],["week","Weekly"],["month","Monthly"],["year","Yearly"],["all","Full"]].map(([f,l])=><button key={f} onClick={()=>{const ok=exportPDF(transactions,f,allCats);if(ok)showToast(`${l} PDF ready ✓`)}} style={{padding:"8px 14px",borderRadius:12,border:`0.5px solid ${C.border}`,background:"transparent",color:"#00e5a0",fontSize:12,fontWeight:700,cursor:"pointer"}}>📄 {l}</button>)}</div>
+            </div>
+            {customCats.length>0&&<div style={{padding:"13px 0"}}><div style={{color:C.text,fontSize:13,fontWeight:700,marginBottom:10}}>Custom Categories ({customCats.length})</div><div style={{display:"flex",gap:7,flexWrap:"wrap"}}>{customCats.map(c=><div key={c.id} style={{display:"flex",alignItems:"center",gap:6,background:`${c.color}14`,border:`1px solid ${c.color}2e`,borderRadius:24,padding:"5px 12px 5px 6px"}}>{c.isImage&&c.icon?(<img src={c.icon} alt={c.label} style={{width:20,height:20,borderRadius:6,objectFit:"cover"}}/>):(<span style={{fontSize:16}}>{c.icon}</span>)}<span style={{color:C.text,fontSize:12,fontWeight:600}}>{c.label}</span><button onClick={()=>{setCustomCats(p=>p.filter(x=>x.id!==c.id));showToast("Removed")}} style={{background:"none",border:"none",color:"#ff6b6b",cursor:"pointer",fontSize:13,padding:0,marginLeft:2}}>✕</button></div>)}</div></div>}
+          </Card>
+          <Card C={C} style={{textAlign:"center"}}>
+            <div style={{width:60,height:60,borderRadius:18,overflow:"hidden",margin:"0 auto 14px",border:"2px solid rgba(0,229,160,0.3)",boxShadow:"0 8px 24px rgba(0,0,0,0.3)"}}><img src={window.LOGO_B64} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/></div>
+            <div style={{color:C.text,fontWeight:900,fontSize:20}}>SPEND<span style={{color:"#00e5a0"}}>IFI</span></div>
+            <div style={{color:C.sub,fontSize:12,marginTop:5}}>Premium Finance Tracker v4.0</div>
+            <div style={{color:C.sub2,fontSize:11,marginTop:10,lineHeight:1.6}}>Swipe ← to edit · Swipe → to delete<br/>Data saved securely on your device</div>
+          </Card>
+        </div>
+      )}
+
+      <div style={{position:"fixed",bottom:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:430,zIndex:500}}>
+        <div style={{background:darkMode?"rgba(10,15,26,0.94)":"rgba(248,250,252,0.94)",backdropFilter:"blur(32px)",borderTop:`0.5px solid ${C.border}`,borderRadius:"28px 28px 0 0",padding:"12px 6px 30px",display:"flex",alignItems:"center",justifyContent:"space-around",boxShadow:darkMode?"0 -8px 32px rgba(0,0,0,0.5)":"0 -8px 32px rgba(0,0,0,0.08)"}}>
+          {[{id:"home",icon:"🏠",label:"Home"},{id:"transactions",icon:"💳",label:"Txns"}].map(t=>(
+            <button key={t.id} onClick={()=>setTab(t.id)} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,background:"none",border:"none",cursor:"pointer",padding:"4px 16px",borderRadius:16,minWidth:60}}>
+              <div style={{fontSize:22,filter:tab===t.id?"none":"grayscale(1) opacity(0.38)",transform:tab===t.id?"scale(1.12)":"scale(1)",transition:"all 0.2s"}}>{t.icon}</div>
+              <span style={{fontSize:10,fontWeight:tab===t.id?800:400,color:tab===t.id?"#00e5a0":C.sub2,transition:"all 0.2s"}}>{t.label}</span>
+              {tab===t.id&&<div style={{width:18,height:3,borderRadius:2,background:"#00e5a0",marginTop:-2,boxShadow:"0 0 10px rgba(0,229,160,0.7)"}}/>}
+            </button>
+          ))}
+          <button onClick={()=>{setEditTx(null);setAddOpen(true)}} style={{width:64,height:64,borderRadius:"50%",border:"none",background:"linear-gradient(145deg,#00e5a0,#00b4d8)",boxShadow:"0 6px 28px rgba(0,229,160,0.55),0 0 0 4px rgba(0,229,160,0.1)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:34,marginTop:-18,color:"#000",fontWeight:900,letterSpacing:"-1px",transition:"transform 0.15s,box-shadow 0.15s"}}>+</button>
+          {[{id:"charts",icon:"📊",label:"Charts"},{id:"more",icon:"☰",label:"More"}].map(t=>(
+            <button key={t.id} onClick={()=>setTab(t.id)} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,background:"none",border:"none",cursor:"pointer",padding:"4px 16px",borderRadius:16,minWidth:60}}>
+              <div style={{fontSize:22,filter:tab===t.id?"none":"grayscale(1) opacity(0.38)",transform:tab===t.id?"scale(1.12)":"scale(1)",transition:"all 0.2s"}}>{t.icon}</div>
+              <span style={{fontSize:10,fontWeight:tab===t.id?800:400,color:tab===t.id?"#00e5a0":C.sub2,transition:"all 0.2s"}}>{t.label}</span>
+              {tab===t.id&&<div style={{width:18,height:3,borderRadius:2,background:"#00e5a0",marginTop:-2,boxShadow:"0 0 10px rgba(0,229,160,0.7)"}}/>}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <AddModal open={addOpen} onClose={()=>{setAddOpen(false);setEditTx(null)}} onSave={handleSave} editTx={editTx} customCats={customCats} setCustomCats={setCustomCats} bankAccounts={bankAccounts}/>
+      <BudgetModal open={budgetOpen} onClose={()=>setBudgetOpen(false)} budgets={budgetsWS} onSave={setBudgets} allCats={allCats} darkMode={darkMode}/>
+      <BankModal open={bankOpen} onClose={()=>setBankOpen(false)} accounts={bankAccounts} onSave={acc=>{setBankAccounts(acc);showToast("Accounts saved ✓")}}/>
+      <DeletedModal open={deletedOpen} onClose={()=>setDeletedOpen(false)} deleted={deleted} allCats={allCats}
+        onRestore={id=>{const tx=deleted.find(t=>t.id===id);if(tx){setTransactions(p=>[tx,...p]);setDeleted(d=>d.filter(t=>t.id!==id));showToast("Restored ✓")}}}
+        onPermanentDelete={id=>{setDeleted(d=>d.filter(t=>t.id!==id));showToast("Permanently deleted","error")}}/>
+      {changePinOpen&&<div style={{position:"fixed",inset:0,zIndex:9997}}><PinLock pin={pinConfig.pin} securityQ={pinConfig.securityQ} securityA={pinConfig.securityA} mode="change" onUnlock={()=>{}} onClose={()=>setChangePinOpen(false)} onSetPin={(p,q,a)=>{setPinConfig({enabled:true,pin:p,securityQ:q,securityA:a});setChangePinOpen(false);showToast("PIN updated ✓")}}/></div>}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+
+</script>
+</body>
+</html>
